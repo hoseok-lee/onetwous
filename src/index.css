@@ -6,6 +6,10 @@
   --muted: #6f6052;
   --accent: #94552f;
   --font: 'Montserrat', system-ui, -apple-system, sans-serif;
+  /* The Company page: Cinzel matches "The Company" in its logo, and
+     Cormorant Garamond is a classical text face to read alongside it. */
+  --font-display: 'Cinzel', 'Times New Roman', serif;
+  --font-serif: 'Cormorant Garamond', 'Times New Roman', serif;
   /* Shared by the landing title and the home-page logo so they line up. */
   --logo-size: 3rem;
 
@@ -64,87 +68,1053 @@ button {
   cursor: pointer;
 }
 
+/* ---- Landing sequence -------------------------------------------------
+   Layers, bottom to top: the dark screen with the dream text and "Us on
+   three", the cream page, and the sheet of paper with the first line. */
 .landing {
+  --ink: #1d1814;
+  --paper-back: #e7dece;
+  position: fixed;
+  inset: 0;
   display: grid;
   place-items: center;
   max-width: none;
-  min-height: 100svh;
-  box-sizing: border-box;
-  --title-size: var(--logo-size);
-}
-
-/* Video and title share one grid cell so they cross-fade in place. */
-.landing video,
-.landing h1 {
-  grid-area: 1 / 1;
   margin: 0;
-  transition: opacity 0.4s ease;
+  padding: 0;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--bg);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* The handwriting fills ~75% of the frame, so 6x the title's font size
-   makes the ink roughly as wide as the title text. */
-.landing video {
-  width: calc(var(--title-size) * 6);
-  max-width: 100%;
-  height: auto;
-  /* Multiplying drops the video's white background, leaving only the ink on
-     the page colour. */
-  mix-blend-mode: multiply;
-  /* Once faded out, the video is its own stacking layer and sits above the
-     title, so it must not swallow the title's hover and clicks. */
-  pointer-events: none;
+.landing > * {
+  grid-area: 1 / 1;
 }
 
-/* Same font metrics as the home logo, and dead centre of the screen, which is
-   where the home page puts its logo. */
-.landing h1 {
-  font-size: var(--title-size);
-  line-height: 1;
-  letter-spacing: normal;
+/* The page and the sheet look like one surface until the sheet lifts off. */
+.landing-page {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+}
+
+.paper {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 0 1.5rem;
+  background: var(--bg);
+  color: var(--text);
   text-align: center;
-  view-transition-name: site-logo;
+}
+
+.paper h1 {
+  margin: 0;
+  font-size: var(--logo-size);
+  line-height: 1.15;
+  letter-spacing: normal;
+}
+
+/* Largest 3:2 sheet that fits the screen. */
+.landing-card {
+  position: relative;
+  width: min(100vw, 150svh);
+  aspect-ratio: 3 / 2;
+  /* The page behind shows through, so the two fade out as one surface. */
+  background: none;
+}
+
+.landing-card h1 {
+  animation: landing-fade-in 1.4s ease 0.2s backwards;
+}
+
+/* On the first click, the sheet and the page fade away into the dark screen
+   underneath. */
+.landing-page,
+.landing-card {
+  transition: opacity 0.8s ease, visibility 0s linear 0.8s;
+}
+
+.landing:not(.step-intro) .landing-page,
+.landing:not(.step-intro) .landing-card {
   opacity: 0;
   visibility: hidden;
 }
 
-.landing h1 a {
-  color: inherit;
-  text-decoration: none;
+.plane-stage {
+  position: absolute;
+  inset: 0;
+  perspective: 1800px;
+  pointer-events: none;
 }
 
-/* The one-off cross-fade when the video ends is done with animations, leaving
-   the quicker opacity transition above free for the hover swap below. */
-.landing.finished video {
+.plane-rig,
+.plane-fold,
+.plane-piece {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.plane-fold,
+.plane-piece,
+.plane-face {
+  inset: 0;
+}
+
+.plane-face {
+  position: absolute;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* The underside is a shade darker, with the ink showing through. */
+.plane-face.back {
+  transform: rotateY(180deg);
+  background: var(--paper-back);
+}
+
+.plane-face.back > * {
+  transform: scaleX(-1);
+  opacity: 0.08;
+}
+
+/* Dotted crease lines, faded in by script just before each fold. */
+.plane-face > .creases {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: var(--muted);
+  opacity: 1;
+}
+
+/* Written out one letter at a time once the page has faded. */
+.landing-dream {
+  max-width: min(32ch, calc(100vw - 3rem));
+  margin: 0;
+  font-size: clamp(1.25rem, 2.6vw, 2rem);
+  line-height: 1.55;
+  text-align: center;
+  transition: opacity 0.7s ease;
+}
+
+.landing-dream .word {
+  display: inline-block;
+  white-space: nowrap;
+  margin: 0 0.14em;
+}
+
+.landing-dream .ink {
+  display: inline-block;
   opacity: 0;
-  animation: landing-fade-out 1s ease backwards;
 }
 
-.landing.finished h1 {
+.landing-dream.writing .ink {
+  animation: landing-ink var(--letter-duration) ease-out calc(0.6s + var(--i) * var(--letter-delay)) forwards;
+}
+
+/* Clicking before the writing is done fills in the rest quickly. */
+.landing-dream.written .ink {
+  animation: none;
+  opacity: 1;
+  transition: opacity 0.35s ease, filter 0.35s ease, transform 0.35s ease;
+}
+
+@keyframes landing-ink {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(0.18em);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+/* Same size and spot as the home-page logo, which it turns into. */
+.landing-three {
+  margin: 0;
+  font-size: var(--logo-size);
+  line-height: 1;
+  letter-spacing: normal;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.9s ease 0.5s, visibility 0s linear 0.5s;
+}
+
+.landing.step-three .landing-dream {
+  opacity: 0;
+}
+
+.landing.step-three .landing-three {
   opacity: 1;
   visibility: visible;
-  animation: landing-fade-in 1s ease 0.6s backwards;
-}
-
-/* The ended video rests on its last frame behind the title; hovering the
-   title swaps the two. */
-.landing.finished h1:hover {
-  opacity: 0;
-}
-
-.landing.finished:has(h1:hover) video {
-  opacity: 1;
-}
-
-@keyframes landing-fade-out {
-  from {
-    opacity: 1;
-  }
+  view-transition-name: site-logo;
 }
 
 @keyframes landing-fade-in {
   from {
     opacity: 0;
   }
+}
+
+/* ---- The Company ------------------------------------------------------
+   Its own short landing, laid over the page: the hand logo, then a line,
+   then the overlay fades away to the page underneath. */
+.company-intro {
+  --peach: #fff3eb; /* the hand logo's own background, so its edges vanish */
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: var(--peach);
+  color: var(--text);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.9s ease;
+}
+
+/* Positioned so they stack in source order: the video's filter would
+   otherwise lift it above the line. */
+.company-intro > * {
+  position: relative;
+  grid-area: 1 / 1;
+}
+
+.company-intro-hand {
+  width: min(44vmin, 300px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+  animation: landing-fade-in 1.4s ease 0.2s backwards;
+  transition: opacity 0.7s ease;
+}
+
+.company-intro.step-hand .company-intro-hand.over {
+  cursor: pointer;
+}
+
+/* Once the hand has faded, clicks pass through it to the screen behind. */
+.company-intro:not(.step-hand) .company-intro-hand {
+  pointer-events: none;
+}
+
+.company-intro-hand img {
+  display: block;
+  width: 100%;
+  filter: blur(0);
+  transition: filter 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: filter;
+}
+
+/* A soft blur while the pointer is on the hand, to show it's the way in. */
+.company-intro.step-hand .company-intro-hand.over img,
+.company-intro.step-hand .company-intro-hand:focus-visible img {
+  filter: blur(1.6px);
+}
+
+.company-intro-hand:focus-visible {
+  outline: none;
+}
+
+/* Fades in behind the line, dimmed like the home-page video. */
+.company-intro-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+  filter: brightness(0.4);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  pointer-events: none;
+}
+
+.company-intro:not(.step-hand) .company-intro-video {
+  opacity: 1;
+}
+
+.company-intro-line {
+  max-width: min(22ch, calc(100vw - 3rem));
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 3.8vw, 2.9rem);
+  line-height: 1.35;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  /* Lies over the hand, so it mustn't catch the hand's clicks. */
+  pointer-events: none;
+}
+
+.company-intro:not(.step-hand) .company-intro-hand {
+  opacity: 0;
+}
+
+/* Light text over the clips, which can be clicked anywhere. */
+.company-intro:not(.step-hand) {
+  color: #fff;
+  cursor: pointer;
+}
+
+.company-intro.step-line .company-intro-line {
+  opacity: 1;
+  transition-delay: 0.45s;
+}
+
+.company-intro.step-leaving .company-intro-line {
+  opacity: 1;
+}
+
+.company-intro.step-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The page: the wordmark fills the first screen, and the blurb scrolls up
+   over it, each line drifting at its own speed. */
+.site-header + main.company,
+main.company {
+  /* How much of the paper shows below the closing section. */
+  --paper-peek: 7svh;
+  max-width: none;
+  padding: 0;
+}
+
+/* Scrolling settles on one part of the page at a time: the first screen,
+   each line of the blurb (centred), then the closing details. A short flick
+   springs back; a firmer one moves on, one part at a time. */
+:root:has(main.company) {
+  scroll-snap-type: y mandatory;
+}
+
+main.company {
+  /* How much of the paper shows below the closing section. */
+  --paper-peek: 7svh;
+  position: relative;
+}
+
+/* The first screen's snap point. (The sticky hero itself can't be one.) */
+.company-snap-top {
+  position: absolute;
+  top: 0;
+  height: 1px;
+  scroll-snap-align: start;
+}
+
+/* Untransformed wrappers, so the parallax doesn't move the snap points. */
+.company-stop {
+  display: flex;
+  justify-content: center;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.company-journey {
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+/* Once on the paper, it scrolls freely (snapping again above its top). */
+:root.company-free-scroll:has(main.company) {
+  scroll-snap-type: none;
+}
+
+/* Turning to the paper takes the same push as any other stop; from there
+   the sheet scrolls freely to the end of the page. */
+.company-paper {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.company-hero {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 100svh;
+  /* Takes no room, so the first screen's lines sit over it. */
+  margin-bottom: -100svh;
+  overflow: hidden;
+  /* Sticky makes this its own layer, so the wordmark blends with this. */
+  background: var(--bg);
+}
+
+/* The first screen's lines, scrolling with the page over the sticky
+   wordmark. */
+.company-first {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100svh;
+}
+
+.company-hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0 1.5rem;
+  font-family: var(--font-serif);
+  text-align: center;
+}
+
+.company-hero-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  will-change: transform, opacity;
+}
+
+.company-wordmark {
+  width: min(62vw, 520px);
+  margin-bottom: 1.5rem;
+  /* Drops the image's white background onto the page colour. */
+  mix-blend-mode: multiply;
+  will-change: transform, filter, opacity;
+}
+
+/* Wide enough to sit in about three lines on a laptop screen. */
+.company-hero-inner .company-lead {
+  max-width: min(36em, 100%);
+  margin: 0;
+  font-size: clamp(1.2rem, 2vw, 1.65rem);
+  line-height: 1.55;
+}
+
+.company-hero-inner .company-director {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.company-blurb {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26vh;
+  padding: 10vh 1.5rem 0;
+  font-family: var(--font-serif);
+  text-align: center;
+}
+
+.company-blurb p {
+  max-width: 32ch;
+  margin: 0;
+  font-size: clamp(1.15rem, 1.9vw, 1.45rem);
+  line-height: 1.6;
+}
+
+.company-blurb [data-speed] {
+  will-change: transform, opacity;
+}
+
+.company-blurb .company-motto {
+  max-width: none;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 3rem);
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+}
+
+/* Opens the closing section, above the 2027 timeline. */
+.company-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: clamp(2.5rem, 6vh, 4rem);
+  font-family: var(--font-serif);
+}
+
+.company-welcome p {
+  margin: 0;
+  font-size: clamp(1.1rem, 1.7vw, 1.3rem);
+  line-height: 1.5;
+}
+
+/* The space the wordmark settles into, in place of the company's name. */
+.company-welcome-logo {
+  width: min(40vw, 340px);
+  margin: 0.75rem 0 0.25rem;
+  mix-blend-mode: multiply;
+}
+
+.company-welcome .company-place {
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* Positioned to draw above the sticky wordmark. The closing section is
+   see-through like the statements (an opaque one would cut off the line
+   drifting down above it); the footer is opaque. */
+.company-section,
+.company-footer {
+  position: relative;
+}
+
+.company-label {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.company-button {
+  display: inline-block;
+  padding: 0.85em 1.8em;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.company-button:hover,
+.company-button:focus-visible {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* 2027: three dates on a line, fading in when first reached. */
+.company-journey {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* A full screen, its foot left clear for the paper's torn edge. */
+  box-sizing: border-box;
+  min-height: 100svh;
+  padding: 4vh 1.5rem calc(var(--paper-peek) + 4vh);
+  text-align: center;
+}
+
+.company-journey > * {
+  opacity: 0;
+  transform: translateY(1.25rem);
+  transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+.company-journey.shown > * {
+  opacity: 1;
+  transform: none;
+}
+
+/* Fades without rising, so the gap the wordmark settles into holds still. */
+.company-journey > .company-welcome {
+  transform: none;
+}
+
+.company-journey.shown > :nth-child(2) {
+  transition-delay: 0.25s;
+}
+
+.company-journey.shown > :nth-child(3) {
+  transition-delay: 0.5s;
+}
+
+.company-journey.shown > :nth-child(4) {
+  transition-delay: 0.75s;
+}
+
+.company-journey h2 {
+  margin: 0 0 2.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3vw, 2.1rem);
+  letter-spacing: 0.06em;
+}
+
+.company-timeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 15rem));
+  gap: 2rem;
+  margin: 0 0 2.5rem;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  line-height: 1.4;
+}
+
+/* A hairline through the dots joins the three dates. */
+.company-timeline li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding-top: 2rem;
+}
+
+.company-timeline li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text);
+  transform: translate(-50%, -50%);
+}
+
+.company-timeline li::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(50% + 1rem);
+  width: calc(100% + 2rem - 2rem);
+  height: 1px;
+  background: var(--line);
+}
+
+.company-timeline li:last-child::after {
+  display: none;
+}
+
+.company-timeline p {
+  margin: 0;
+}
+
+.company-timeline .company-label {
+  font-size: 0.72rem;
+}
+
+.company-timeline-note {
+  color: var(--muted);
+  font-size: 1.05rem;
+  font-style: italic;
+}
+
+@media (max-width: 720px) {
+  /* Room for the motto, which wraps to two lines here. */
+  .company-blurb {
+    padding-bottom: 9vh;
+  }
+
+  /* Tight enough that the welcome, the dates and the button fit on one
+     phone screen together. */
+  .company-journey {
+    padding: 3vh 1.5rem calc(var(--paper-peek) + 2vh);
+  }
+
+  .company-welcome {
+    margin-bottom: 2rem;
+  }
+
+  .company-welcome-logo {
+    width: min(56vw, 240px);
+    margin: 0.5rem 0 0;
+  }
+
+  .company-journey h2 {
+    margin-bottom: 1.5rem;
+  }
+
+  .company-timeline {
+    grid-template-columns: minmax(0, 18rem);
+    gap: 1.1rem;
+    margin-bottom: 1.75rem;
+    font-size: 1.15rem;
+  }
+
+  .company-timeline li {
+    gap: 0.3rem;
+    padding-top: 1rem;
+  }
+
+  .company-timeline-note {
+    font-size: 0.95rem;
+  }
+
+  .company-timeline li::after {
+    display: none;
+  }
+}
+
+.company-footer {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 2.5rem;
+  padding: 2.5rem 1.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.company-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.company-footer a:hover {
+  color: var(--text);
+}
+
+/* ---- The paper ---------------------------------------------------------- */
+
+.company-paper {
+  --paper: #f8f2e4;
+  --pencil: #2b2520;
+  --pencil-soft: #5d5247;
+  position: relative;
+  margin-top: calc(-1 * var(--paper-peek));
+}
+
+/* The sheet, its top torn (clip-path, set from the markup), with a fine
+   grain and a few soft stains. */
+.paper-sheet {
+  position: relative;
+  padding-top: 2.75rem;
+  background-color: var(--paper);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .28 0 0 0 0 .19 .16 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 60% 40% at 85% 12%, rgba(196, 160, 110, 0.12), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 8% 55%, rgba(196, 160, 110, 0.1), transparent 70%),
+    radial-gradient(ellipse 70% 30% at 60% 92%, rgba(170, 140, 100, 0.1), transparent 70%);
+  color: var(--pencil);
+}
+
+/* The white fibres a tear leaves, just above the sheet's edge. */
+.paper-fibers {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4rem;
+  background: #fffdf7;
+}
+
+/* A soft shadow under the torn edge, so the sheet lifts off the page. */
+.paper-shadow {
+  position: absolute;
+  inset: -5px 0 auto;
+  height: 4rem;
+  filter: blur(4px);
+}
+
+.paper-shadow span {
+  position: absolute;
+  inset: 0;
+  background: rgba(70, 48, 26, 0.22);
+}
+
+.paper-page {
+  box-sizing: border-box;
+  width: min(38rem, 100%);
+  margin: 0 auto;
+  padding: 5rem 1.5rem 5rem;
+  font-family: 'Caveat', 'Bradley Hand', cursive;
+  font-size: clamp(1.4rem, 2.2vw, 1.65rem);
+  line-height: 1.45;
+}
+
+.paper-page p {
+  margin: 0 0 1.4em;
+}
+
+.paper-title {
+  width: fit-content;
+  margin: 0 0 2.5rem;
+  font-family: 'Caveat Brush', 'Caveat', cursive;
+  font-size: clamp(2.8rem, 7vw, 4.4rem);
+  font-weight: 400;
+  line-height: 1;
+  transform: rotate(-2deg);
+}
+
+/* A quick pen stroke under the title. */
+.paper-title::after {
+  content: '';
+  display: block;
+  height: 0.28em;
+  margin-top: 0.1em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9c40-5 90-6 140-4s100 1 154-3M20 12c50-3 120-4 200-2' fill='none' stroke='%232b2520' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+
+/* The year, ringed in pen. */
+.paper-circled {
+  position: relative;
+  margin: 0 0.3em;
+  white-space: nowrap;
+}
+
+.paper-circled::after {
+  content: '';
+  position: absolute;
+  inset: -0.08em -0.3em -0.02em;
+  border: 2px solid var(--pencil);
+  border-radius: 50% 45% 55% 48% / 55% 50% 48% 52%;
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+
+.paper-thanks {
+  margin-top: 2.5rem !important;
+  font-weight: 600;
+  font-size: 1.12em;
+}
+
+/* Each later heading opens a new part of the page. */
+.paper-page .paper-title:not(:first-child) {
+  margin-top: 6rem;
+}
+
+/* A person's name, written a little larger. */
+.paper-name {
+  margin: 3.5rem 0 0.75rem;
+  font-family: 'Caveat Brush', 'Caveat', cursive;
+  font-size: 1.6em;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+/* "Thank you, ...", signed off to the right. */
+.paper-page .paper-signoff {
+  width: fit-content;
+  margin: 0 0 0 auto;
+  font-family: 'Caveat Brush', 'Caveat', cursive;
+  font-size: 1.35em;
+  transform: rotate(-2deg);
+}
+
+/* Names in the thanks, run over with a highlighter. */
+.paper-page mark {
+  padding: 0 0.12em;
+  background: linear-gradient(
+    176deg,
+    transparent 38%,
+    rgba(246, 206, 92, 0.5) 40%,
+    rgba(246, 206, 92, 0.42) 86%,
+    transparent 88%
+  );
+  color: inherit;
+}
+
+/* Typed notes for parts still to come. */
+.paper-page .paper-placeholder {
+  padding: 1.25rem;
+  border: 1px dashed rgba(43, 37, 32, 0.35);
+  color: var(--pencil-soft);
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Hopes and Dreams: a small part of its own, centred under a pen stroke. */
+.paper-motif {
+  margin-top: 6rem;
+  padding-top: 4rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16'%3E%3Cpath d='M4 9c14-7 22 6 36 0s22-7 36 0 22 6 36 0 22-7 36 0 22 6 40-1' fill='none' stroke='%232b2520' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
+    top center / 9rem auto no-repeat;
+}
+
+.paper-motif .paper-title {
+  margin: 0 auto 2.5rem;
+  transform: rotate(-1deg);
+}
+
+/* Photos taped to the page. */
+.paper-photos {
+  display: flex;
+  justify-content: center;
+  gap: clamp(1rem, 4vw, 2.5rem);
+  margin: 0 0 3rem;
+}
+
+.paper-photo {
+  position: relative;
+  flex: 0 1 15rem;
+  margin: 0;
+  padding: 0.6rem 0.6rem 0;
+  background: #fffdf8;
+  box-shadow:
+    0 1px 2px rgba(50, 35, 20, 0.18),
+    0 6px 16px rgba(50, 35, 20, 0.12);
+  transform: rotate(var(--tilt));
+}
+
+.paper-photo.wide {
+  flex-basis: 34rem;
+}
+
+.paper-photo-slot {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  text-align: center;
+  aspect-ratio: 4 / 3;
+  background: repeating-linear-gradient(-45deg, #e6dfd2 0 6px, #ded6c7 6px 12px);
+  color: var(--pencil-soft);
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.paper-photo-slot.video {
+  aspect-ratio: 16 / 9;
+}
+
+/* A play mark on clips. */
+.paper-photo-slot.video::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0.8rem 0 0.8rem 1.35rem;
+  border-color: transparent transparent transparent var(--pencil-soft);
+}
+
+.paper-photo.wide .paper-photo-slot {
+  margin-bottom: 0.6rem;
+}
+
+.paper-photo figcaption {
+  padding: 0.35rem 0 0.5rem;
+  text-align: center;
+  font-size: 1.25rem;
+}
+
+.paper-tape {
+  position: absolute;
+  top: -0.7rem;
+  left: 50%;
+  width: 5.5rem;
+  height: 1.5rem;
+  background: rgba(236, 226, 200, 0.75);
+  box-shadow: 0 1px 1px rgba(50, 35, 20, 0.08);
+  transform: translateX(-50%) rotate(calc(var(--tilt) * -1.5));
+}
+
+/* The footer, typed onto the bottom of the sheet. */
+.company-paper .company-footer {
+  border-top: 1px dashed rgba(43, 37, 32, 0.3);
+  color: var(--pencil-soft);
+  font-family: 'Special Elite', 'Courier New', monospace;
+  letter-spacing: 0.14em;
+}
+
+.company-paper .company-footer a:hover {
+  color: var(--pencil);
+}
+
+@media (max-width: 720px) {
+  main.company {
+    --paper-peek: 6svh;
+  }
+
+  .paper-page {
+    padding-top: 3.5rem;
+  }
+
+  .paper-photo-slot {
+    font-size: 0.6rem;
+  }
+}
+
+/* Debug scrubber for the fold (?debug). */
+.fold-debugger {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  z-index: 100;
+  width: min(44rem, calc(100vw - 2rem));
+  box-sizing: border-box;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  background: rgb(20 17 14 / 0.88);
+  color: #eee6d8;
+  font: 0.75rem/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+  transform: translateX(-50%);
+  cursor: default;
+  user-select: none;
+}
+
+.fold-debugger button,
+.fold-debugger select {
+  padding: 0.25em 0.7em;
+  border: 1px solid rgb(238 230 216 / 0.35);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.fold-debugger button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.fold-debugger-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fold-debugger-row label {
+  margin-left: auto;
+}
+
+.fold-debugger-track {
+  position: relative;
+  height: 1.4rem;
+  margin: 0.6rem 0 0.2rem;
+}
+
+.fold-debugger .fold-debugger-phase {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  padding: 0 0.3em;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(238 230 216 / 0.08);
+  font-size: 0.62rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fold-debugger input[type='range'] {
+  width: 100%;
+  margin: 0;
+  accent-color: #c98a5e;
+}
+
+.fold-debugger-readout {
+  justify-content: space-between;
+  opacity: 0.75;
 }
 
 /* Fills the window behind everything, cropping the video to cover it. */
@@ -177,36 +1147,41 @@ button {
   }
 }
 
-/* A small frosted card pinned to the top left of every page except the
-   landing page; it gains a soft shadow once the page is scrolled. */
+/* A thin bar across the top of every page except the landing and home
+   pages: the logo on the left, the sections and contact on the right. It
+   tucks away while scrolling down, and gains a hairline once scrolled. */
 .site-header {
   position: fixed;
-  top: 1rem;
-  left: 1rem;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 10;
   display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  flex-direction: row;
+  align-items: center;
+  gap: 2.5rem;
   box-sizing: border-box;
-  padding: 0.75rem 0.9rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background-color: color-mix(in srgb, var(--bg) 80%, transparent);
+  height: 4rem;
+  padding: 0 clamp(1.25rem, 3vw, 2.5rem);
+  border-bottom: 1px solid transparent;
+  background-color: color-mix(in srgb, var(--bg) 88%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   color: var(--text);
   line-height: 1;
-  opacity: 0.8;
-  transition: box-shadow 0.26s ease;
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease;
 }
 
 .site-header.scrolled {
-  box-shadow: 0 6px 20px rgb(59 50 42 / 0.08);
+  border-bottom-color: var(--line);
 }
 
-/* The header may overlap page content, so only a little breathing room. */
+.site-header.tucked:not(.home) {
+  transform: translateY(-100%);
+}
+
 .site-header + main {
-  padding-top: 4rem;
+  padding-top: 6rem;
 }
 
 .site-header a {
@@ -215,15 +1190,22 @@ button {
 }
 
 .site-header .logo {
-  font-size: 1.15rem;
-  padding-right: 1.75rem;
+  display: flex;
+  margin-right: auto;
 }
 
-/* Pinned to the card's top-right corner, level with the logo. */
+/* The hand, black dots on clear; drawn in white over the home video. */
+.site-header .logo img {
+  display: block;
+  height: 2.6rem;
+}
+
+.site-header.home .logo img {
+  height: calc(var(--logo-size) * 1.7);
+  filter: invert(1);
+}
+
 .site-header .contact-link {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.9rem;
   display: flex;
   opacity: 0.7;
   transition: opacity 0.2s ease;
@@ -241,17 +1223,16 @@ button {
 
 .site-header nav {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.55rem;
+  align-items: center;
+  gap: 2rem;
   font-size: 0.62rem;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.18em;
   color: var(--muted);
   text-transform: uppercase;
 }
 
 .site-header nav a {
-  padding-bottom: 0.15rem;
+  padding: 0.3rem 0 0.15rem;
   border-bottom: 1px solid transparent;
 }
 
@@ -261,18 +1242,70 @@ button {
   border-bottom-color: currentColor;
 }
 
+.site-header .menu-toggle {
+  display: none;
+  padding: 0.5rem 0;
+  border: 0;
+  color: inherit;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Small screens: the links drop down below the bar from a Menu button. */
+@media (max-width: 760px) {
+  .site-header:not(.home) {
+    gap: 1.25rem;
+  }
+
+  .site-header:not(.home) .menu-toggle {
+    display: block;
+  }
+
+  .site-header:not(.home) nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.1rem;
+    padding: 1.5rem clamp(1.25rem, 3vw, 2.5rem) 2rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    font-size: 0.72rem;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-0.5rem);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+  }
+
+  .site-header.menu-open nav {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+  }
+}
+
 /* On the home page the header becomes the centrepiece: a wide card in the
-   middle of the screen with everything centred in one column. */
+   upper part of the screen with everything centred in one column. */
 .site-header.home {
-  top: 50%;
+  top: 33.333%;
   left: 50%;
+  right: auto;
+  flex-direction: column;
+  height: auto;
+  border-bottom: 0;
+  /* As the old frosted card was. */
+  opacity: 0.8;
   align-items: center;
   gap: 1.75rem;
-  width: min(56rem, calc(100% - 2rem));
+  width: min(36rem, calc(100% - 2rem));
   padding: 2.75rem 3rem;
   border-radius: 14px;
-  /* Centres the logo itself on the screen (not the whole card), matching the
-     landing title; the links hang below it. */
+  /* Puts the centre of the logo itself (not the whole card) on the `top` line;
+     the links hang below it. */
   transform: translate(-50%, calc(-1px - 2.75rem - var(--logo-size) / 2));
   /* Sits straight on the video: no panel or border, white text. */
   border-color: transparent;
@@ -283,12 +1316,28 @@ button {
 }
 
 .site-header.home .logo {
+  margin-right: 0;
   font-size: var(--logo-size);
-  padding-right: 0;
 }
 
-/* Arriving from the landing page: the logo fades in where the title was,
-   then the links follow. */
+.site-header.home .menu-toggle {
+  display: none;
+}
+
+/* Arriving from the landing page: the logo fades in exactly where the landing
+   title was (screen centre), then the header rises to its place while the
+   links fade in. The rise waits for the page-switch transition (0.6s) to end,
+   since that holds the logo where it was captured. */
+.site-header.home.intro {
+  animation: intro-rise 1.6s cubic-bezier(0.4, 0, 0.2, 1) 0.8s backwards;
+}
+
+@keyframes intro-rise {
+  from {
+    top: 50%;
+  }
+}
+
 .site-header.home.intro .logo {
   animation: intro-fade-in 1.5s ease backwards;
 }
@@ -297,12 +1346,10 @@ button {
   animation: intro-fade-in 1.8s ease 1s backwards;
 }
 
-/* One centred row; wraps onto more lines on narrow screens. */
 .site-header.home nav {
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem 2rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
   font-size: 0.85rem;
   color: #fff;
 }
@@ -347,19 +1394,17 @@ button {
   height: 100%;
 }
 
-/* Lifted-out parts lose the card's opacity while they travel; restore it. */
-::view-transition-group(site-logo),
-::view-transition-group(site-nav),
-::view-transition-group(site-contact) {
-  opacity: 0.8;
-}
-
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*),
   .intro,
-  .intro * {
+  .intro *,
+  .landing *,
+  .company-intro,
+  .company-intro *,
+  .company-journey > * {
     animation: none !important;
+    transition: none !important;
   }
 }

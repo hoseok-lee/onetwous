@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Landing animation recordings (npm run record:landing)
+recordings

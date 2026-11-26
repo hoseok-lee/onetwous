@@ -1,30 +1,66 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { sections } from '../sections.js'
+import logo from '../assets/company/hand.png'
 
 function Header() {
   const [scrolled, setScrolled] = useState(false)
+  const [tucked, setTucked] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
   const isHome = location.pathname === '/home'
   const isIntro = isHome && location.state?.fromLanding
 
+  // The bar tucks away while scrolling down and comes back on the way up.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 0)
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      setScrolled(y > 0)
+      if (Math.abs(y - last) < 6) return
+      setTucked(y > last && y > 80)
+      last = y
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // A new page starts with the bar showing and the menu closed.
+  const [shownPath, setShownPath] = useState(location.pathname)
+  if (shownPath !== location.pathname) {
+    setShownPath(location.pathname)
+    setTucked(false)
+    setMenuOpen(false)
+  }
+
   return (
     <header
-      className={['site-header', scrolled && 'scrolled', isHome && 'home', isIntro && 'intro']
+      className={[
+        'site-header',
+        scrolled && 'scrolled',
+        tucked && !menuOpen && 'tucked',
+        menuOpen && 'menu-open',
+        isHome && 'home',
+        isIntro && 'intro',
+      ]
         .filter(Boolean)
         .join(' ')}
     >
       <Link className="logo" to="/home" viewTransition>
-        OneTwoUs
+        <img src={logo} alt="OneTwoUs" />
       </Link>
-      <nav>
+      {/* Small screens: the links fold behind this button. */}
+      <button
+        type="button"
+        className="menu-toggle"
+        aria-expanded={menuOpen}
+        aria-controls="site-nav"
+        onClick={() => setMenuOpen((open) => !open)}
+      >
+        {menuOpen ? 'Close' : 'Menu'}
+      </button>
+      <nav id="site-nav">
         {sections.map(({ path, title }) => (
           <NavLink key={path} to={path} viewTransition>
             {title}
