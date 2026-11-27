@@ -484,8 +484,11 @@ main.company {
   will-change: transform, opacity;
 }
 
+/* Sized like the Storybook's: nearly edge to edge on a phone; on a wider
+   screen, from the screen's height (leaving room for the lines under it),
+   and no wider than 600px. */
 .company-wordmark {
-  width: min(62vw, 520px);
+  width: min(calc(100vw - 3rem), calc((100svh - 4rem) * 0.36 * 724 / 290), 600px);
   margin-bottom: 1.5rem;
   /* Drops the image's white background onto the page colour. */
   mix-blend-mode: multiply;
@@ -1071,9 +1074,9 @@ main.company {
   mix-blend-mode: normal;
 }
 
-/* The first screen: the logo edge to edge, centred in the screen below the
-   header, or where it's too tall for that (a landscape screen), from just
-   under the header, its pencil tails running on past the fold. */
+/* The first screen: the logo, centred in the screen below the header. Edge
+   to edge on a phone; on a wider screen, as large as fits the screen's
+   height with room around it, and no wider than 960px. */
 .storybook .company-hero,
 .storybook .company-first {
   place-items: start center;
@@ -1089,8 +1092,9 @@ main.company {
 }
 
 .storybook .company-wordmark {
-  width: 100%;
-  margin: max(4rem, calc((100svh + 4rem - 100vw * 740 / 1100) / 2)) 0 0;
+  --logo-width: min(100%, calc((100svh - 9rem) * 1100 / 740), 960px);
+  width: var(--logo-width);
+  margin: max(4rem, calc((100svh + 4rem - var(--logo-width) * 740 / 1100) / 2)) 0 0;
 }
 
 /* ---- The Moving Storybook: a sketchbook ----------------------------------
