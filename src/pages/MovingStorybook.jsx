@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef } from 'react'
+import { useCallback, useRef } from 'react'
 import { Link } from 'react-router'
 import { PaperSheet, Photo } from '../components/Paper.jsx'
 import logo from '../assets/storybook/logo.png'
@@ -39,11 +39,6 @@ function MovingStorybook() {
   useParallax(pageRef)
   useLogoGlide({ logoRef, slotRef, lastStopRef, sectionRef: closingRef, onProgress })
   useFreeScrollOnPaper(paperRef)
-
-  // Always opens on the first screen.
-  useLayoutEffect(() => {
-    window.scrollTo(0, 0)
-  }, [])
 
   return (
     <main className="company storybook" ref={pageRef}>

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useRef } from 'react'
 import {
   prefersReducedMotion,
   useFreeScrollOnPaper,
@@ -37,11 +37,6 @@ function Contact() {
   useParallax(pageRef)
   useLogoGlide({ logoRef: titleRef, slotRef, lastStopRef, sectionRef: closingRef })
   useFreeScrollOnPaper(sheetRef)
-
-  // Always opens on the first screen.
-  useLayoutEffect(() => {
-    window.scrollTo(0, 0)
-  }, [])
 
   return (
     <main className="company contact-page" ref={pageRef}>

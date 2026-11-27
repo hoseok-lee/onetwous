@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import logo from '../assets/exhibition/logo.png'
 import {
@@ -40,11 +40,6 @@ function Exhibition() {
   useParallax(pageRef)
   useLogoGlide({ logoRef, slotRef, lastStopRef: mottoRef, sectionRef: closingRef })
   useFreeScrollOnPaper(ticketRef)
-
-  // Always opens on the first screen.
-  useLayoutEffect(() => {
-    window.scrollTo(0, 0)
-  }, [])
 
   // The spotlight swings gently from side to side as the page moves.
   useEffect(() => {

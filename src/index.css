@@ -1126,11 +1126,13 @@ main.company {
   --ftop: 0.016456;
 }
 
-/* The Productions poster (11.png). */
+/* The Productions poster (11.png), matched against the clean lettering
+   of 7.png (its ink lines cross the lettering, so its edges can't simply
+   be read off). */
 .aligned-wordmark.productions {
-  --fw: 0.378;
-  --cx: 0.492;
-  --ftop: 0.202;
+  --fw: 0.38155;
+  --cx: 0.49142;
+  --ftop: 0.20162;
 }
 
 .aligned-wordmark .company-hero,

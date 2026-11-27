@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import poster from '../assets/productions/poster.jpg'
 import { prefersReducedMotion, useFreeScrollOnPaper, useParallax } from '../scrollStory.js'
@@ -37,11 +37,6 @@ function Productions() {
   const paperRef = useRef(null)
   useParallax(pageRef)
   useFreeScrollOnPaper(paperRef)
-
-  // Always opens on the first screen.
-  useLayoutEffect(() => {
-    window.scrollTo(0, 0)
-  }, [])
 
   // Once the page scrolls, the poster stays behind everything, blurred and
   // dimmed. As the films come up, the lights go down: the page behind fades
