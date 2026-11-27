@@ -12,6 +12,10 @@ import wordmark from '../assets/company/logo.png'
 import background from '../assets/company_background.mp4'
 import { Link } from 'react-router'
 
+// The click-through intro (hand, then the line over the clips) before the
+// page. Off for now, while the sections are being compared; true brings it back.
+const SHOW_INTRO = false
+
 // The Company's own landing, one click per step, laid over the page:
 //   hand    the hand logo, which is what to click
 //   line    "Imagine how far we can go together, us on three.", over a dimmed
@@ -166,7 +170,7 @@ function OpeningLines({ hidden = false }) {
 }
 
 function Company() {
-  const [intro, setIntro] = useState(true)
+  const [intro, setIntro] = useState(SHOW_INTRO)
   const pageRef = useRef(null)
   const logoRef = useRef(null)
   const journeyRef = useRef(null)
@@ -180,7 +184,7 @@ function Company() {
 
   return (
     <>
-      <main className="company" ref={pageRef}>
+      <main className="company aligned-wordmark" ref={pageRef}>
         <div className="company-snap-top" aria-hidden="true" />
         {/* The first screen: the wordmark with the opening lines under it.
             The wordmark stays put (sticky) while the lines scroll away with

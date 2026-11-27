@@ -432,6 +432,12 @@ main.company {
   scroll-snap-stop: always;
 }
 
+/* Through a stretch taller than the screen (the Productions films), it only
+   settles on a stop when it ends near one. */
+:root.company-loose:has(main.company) {
+  scroll-snap-type: y proximity;
+}
+
 /* Once on the paper, it scrolls freely (snapping again above its top). */
 :root.company-free-scroll:has(main.company) {
   scroll-snap-type: none;
@@ -484,11 +490,10 @@ main.company {
   will-change: transform, opacity;
 }
 
-/* Sized like the Storybook's: nearly edge to edge on a phone; on a wider
-   screen, from the screen's height (leaving room for the lines under it),
-   and no wider than 600px. */
+/* Sized so its lettering matches the other pages' logos: the same rule as
+   the Storybook's logo, scaled to the width of that logo's lettering. */
 .company-wordmark {
-  width: min(calc(100vw - 3rem), calc((100svh - 4rem) * 0.36 * 724 / 290), 600px);
+  width: calc(min(100vw, calc((100svh - 9rem) * 1100 / 740), 960px) * 0.55);
   margin-bottom: 1.5rem;
   /* Drops the image's white background onto the page colour. */
   mix-blend-mode: multiply;
@@ -1097,6 +1102,54 @@ main.company {
   margin: max(4rem, calc((100svh + 4rem - var(--logo-width) * 740 / 1100) / 2)) 0 0;
 }
 
+/* ---- One OneTwoUs across the pages ----------------------------------------
+   The Company, Productions and Exhibition each open on an image with the
+   OneTwoUs lettering in it, at a different place and size in each. Each
+   image is sized and placed so its lettering lands in the same box on every
+   page: --script-w wide, its top --script-top down the screen, centred.
+   Per image: --fw, the lettering's share of the image's width; --cx, its
+   centre across; --ftop, its top (in widths of the image), all measured. */
+.aligned-wordmark {
+  --script-w: calc(min(100vw, calc((100svh - 9rem) * 1100 / 740), 960px) * 0.52);
+  --script-top: clamp(6rem, 20svh, 11rem);
+  /* The Company's logo (7.png). */
+  --fw: 0.93508;
+  --cx: 0.49931;
+  --ftop: 0.031768;
+  --img-w: calc(var(--script-w) / var(--fw));
+}
+
+/* The Exhibition logo (12.png). */
+.aligned-wordmark.exhibition {
+  --fw: 0.92911;
+  --cx: 0.5;
+  --ftop: 0.016456;
+}
+
+/* The Productions poster (11.png). */
+.aligned-wordmark.productions {
+  --fw: 0.378;
+  --cx: 0.492;
+  --ftop: 0.202;
+}
+
+.aligned-wordmark .company-hero,
+.aligned-wordmark .company-first {
+  place-items: start center;
+}
+
+.aligned-wordmark .company-hero-inner {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.aligned-wordmark .company-wordmark {
+  align-self: flex-start;
+  width: var(--img-w);
+  max-width: none;
+  margin: calc(var(--script-top) - var(--ftop) * var(--img-w)) 0 1.5rem calc(50% - var(--cx) * var(--img-w));
+}
+
 /* ---- The Moving Storybook: a sketchbook ----------------------------------
    Taken from the logo: graphite on white drawing paper, chunky display type
    with a periwinkle offset shadow, and hatched pencil strokes. */
@@ -1388,6 +1441,926 @@ main.storybook {
   }
 }
 
+/* ---- Productions: ink and red pencil, then the lights go down ------------
+   Taken from its logo (11.png): black ink and red pencil on white. The films
+   are shown in the dark, and it ends on a page of a screenplay. */
+:root:has(main.productions) {
+  --bg: #fdfdfc;
+  --surface: #f1f1ef;
+  --line: #dcdcda;
+  --text: #121212;
+  --muted: #606060;
+  --accent: #121212;
+  --ink-red: #e3141b;
+  --film-black: #0b0b0b;
+  --film-text: #ededeb;
+  --film-muted: #9a9a96;
+  --font-script: 'Courier Prime', 'Courier New', monospace;
+}
+
+/* The header, while it's over the films. */
+:root.lights-down .site-header {
+  --bg: var(--film-black);
+  --text: var(--film-text);
+  --muted: var(--film-muted);
+  --line: #262626;
+}
+
+:root.lights-down .site-header .logo img {
+  filter: invert(1);
+}
+
+/* The first screen: the poster, placed (see "aligned-wordmark") so its
+   OneTwoUs lettering matches the other pages'. */
+.productions .company-hero,
+.productions .company-first {
+  place-items: start center;
+}
+
+.productions .company-hero {
+  overflow: visible;
+  /* Lights down: from the page's white to black as the films come up. */
+  background: color-mix(in srgb, var(--film-black) calc(var(--lights, 0) * 100%), var(--bg));
+}
+
+.productions .company-hero-inner {
+  width: 100%;
+  padding: 0;
+}
+
+.productions .company-wordmark {
+  /* Its top fades into the page (whatever part of it is under the menu). */
+  --hidden-top: calc(var(--ftop) * var(--img-w) - var(--script-top));
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent var(--hidden-top),
+    rgba(0, 0, 0, 0.25) calc(var(--hidden-top) + 3.5rem),
+    #000 calc(var(--hidden-top) + 11rem)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent var(--hidden-top),
+    rgba(0, 0, 0, 0.25) calc(var(--hidden-top) + 3.5rem),
+    #000 calc(var(--hidden-top) + 11rem)
+  );
+}
+
+/* Zoomed to line up its lettering, the poster reaches past the sides of a
+   narrow screen; clipped, so the page doesn't widen. */
+main.productions {
+  overflow-x: clip;
+}
+
+/* The lines, in black ink. */
+.productions .company-blurb {
+  font-family: var(--font);
+}
+
+.productions .company-blurb p {
+  max-width: 34ch;
+  font-size: clamp(1.05rem, 1.7vw, 1.3rem);
+  font-weight: 400;
+  line-height: 1.75;
+}
+
+.productions .company-blurb .productions-long {
+  max-width: 44ch;
+}
+
+/* Dance + Story + Film, with the pluses in red pencil. */
+.productions .company-blurb .productions-motto {
+  max-width: none;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4.6vw, 3.4rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.productions-motto span {
+  margin: 0 0.25em;
+  color: var(--ink-red);
+  font-family: 'Caveat', cursive;
+  font-size: 1.3em;
+  font-weight: 600;
+}
+
+/* ---- The films, in the dark ---- */
+.productions-dark {
+  position: relative;
+  /* Fades in from the screen above, which is going dark with it. */
+  background: linear-gradient(to bottom, transparent, var(--film-black) 40vh);
+  color: var(--film-text);
+  font-family: var(--font);
+  text-align: center;
+}
+
+.film-premiere,
+.film-recent {
+  box-sizing: border-box;
+  width: min(68rem, 100%);
+  margin: 0 auto;
+  padding: 7rem 1.5rem 0;
+}
+
+/* Turning to the films takes the same push as any other stop; taller than
+   the screen, the first film then scrolls freely. */
+.film-premiere {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  padding-bottom: 4rem;
+}
+
+/* Once into the films, the only stop left is Beyond Us. */
+:root.company-loose .film-premiere {
+  scroll-snap-align: none;
+}
+
+/* Beyond Us is a stop of its own: a full screen, its foot left clear for
+   the screenplay page's edge, which takes another push to turn to. */
+.film-recent {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 4rem 1.5rem calc(var(--paper-peek) + 1.5rem);
+  scroll-snap-align: end;
+  scroll-snap-stop: always;
+}
+
+.film-recent .film-title {
+  font-size: clamp(2.2rem, 6vw, 4.4rem);
+}
+
+.film-recent .film-logline {
+  margin-top: 1.5rem;
+}
+
+.film-recent .film-release {
+  margin-bottom: 2rem;
+}
+
+.film-recent .film-episodes {
+  width: min(48rem, 100%);
+  margin: 0 auto;
+}
+
+/* A thin red rule, like a cut on the timeline, opens each part. */
+.film-kicker {
+  margin: 0 0 1.5rem;
+  color: var(--ink-red);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.film-kicker::before {
+  content: '';
+  display: block;
+  width: 2.5rem;
+  height: 1px;
+  margin: 0 auto 1.25rem;
+  background: var(--ink-red);
+}
+
+.film-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 7vw, 5.2rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.film-presents {
+  margin: 1.5rem 0 0.4rem;
+  color: var(--film-muted);
+  font-family: var(--font-serif);
+  font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+  font-style: italic;
+}
+
+.film-date {
+  margin: 0 0 4rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+/* The poster beside the preview (stacked on a phone). */
+.film-media {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+/* A space for a poster, clip or still, until they're in. */
+.film-slot {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.9rem;
+  aspect-ratio: 16 / 9;
+  border: 1px solid #2a2a2a;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.05), transparent 70%),
+    #151515;
+  color: var(--film-muted);
+  font-size: 0.66rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.film-slot.poster {
+  aspect-ratio: 2 / 3;
+}
+
+/* A play mark on clips. */
+.film-slot.video::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0.75rem 0 0.75rem 1.3rem;
+  border-color: transparent transparent transparent var(--ink-red);
+}
+
+/* Stills on a strip of film: sprocket holes along both edges. */
+.film-strip {
+  --holes: repeating-linear-gradient(90deg, transparent 0 9px, #d9d9d4 9px 19px, transparent 19px 28px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0 0 6rem;
+  padding: 1.6rem 0.6rem;
+  background:
+    var(--holes) 0 0.5rem / 100% 0.6rem no-repeat,
+    var(--holes) 0 calc(100% - 0.5rem) / 100% 0.6rem no-repeat,
+    #050505;
+  border-radius: 2px;
+}
+
+.film-strip-frame {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  background: #1b1b1b;
+  color: var(--film-muted);
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.film-heading {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.4vw, 1.6rem);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.film-placeholder {
+  box-sizing: border-box;
+  width: min(32rem, 100%);
+  margin: 0 auto;
+  padding: 1.25rem;
+  border: 1px dashed #3a3a3a;
+  color: var(--film-muted);
+  font-size: 0.66rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+/* Beyond Us: its line, the release date, then the three episodes. */
+.film-logline {
+  width: min(38rem, 100%);
+  margin: 2rem auto 1.25rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  line-height: 1.55;
+}
+
+.film-release {
+  margin: 0 0 3.5rem;
+  color: var(--film-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.film-release strong {
+  color: var(--film-text);
+  font-weight: 600;
+}
+
+.film-episodes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 2rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.film-episodes li {
+  padding-top: 0;
+}
+
+.film-episode-number {
+  margin: 1rem 0 0.3rem;
+  color: var(--ink-red);
+  font-size: 0.66rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.film-episode-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+  letter-spacing: 0.06em;
+}
+
+/* ---- The end: a page of a screenplay ----
+   Torn off along a perforation (a fine edge of teeth, masked), three brass
+   brads down its left side, set in typewriter type, with notes in red
+   pencil. */
+.company-paper.script {
+  --paper: #fbfaf6;
+  --pencil: #161616;
+  --pencil-soft: #5b5b58;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.5)) drop-shadow(0 -6px 18px rgba(0, 0, 0, 0.45));
+}
+
+.company-paper.script .paper-sheet {
+  --perforation: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='10'%3E%3Cpath d='M0 4.5L2 2.6 4 4.5 6 2.6 8 4.5V10H0z'/%3E%3C/svg%3E");
+  position: relative;
+  padding-top: 3rem;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle, rgba(0, 0, 0, 0.16) 0 1.1px, transparent 1.6px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .2 0 0 0 0 .2 .08 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* A row of perforation holes just under the torn edge. */
+  background-position: 0 1.1rem, 0 0;
+  background-size: 8px 8px, auto;
+  background-repeat: repeat-x, repeat;
+  color: var(--pencil);
+  -webkit-mask:
+    var(--perforation) 0 0 / 8px 10px repeat-x,
+    linear-gradient(#000 0 0) 0 9px / 100% calc(100% - 9px) no-repeat;
+  mask:
+    var(--perforation) 0 0 / 8px 10px repeat-x,
+    linear-gradient(#000 0 0) 0 9px / 100% calc(100% - 9px) no-repeat;
+}
+
+/* Brass brads, punched through the left margin. */
+.script-brad {
+  position: absolute;
+  left: clamp(0.9rem, 3vw, 2.25rem);
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #d2a845 38%, #8a6a1c 75%, #5e4710);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.script-brad:nth-child(1) {
+  top: 7rem;
+}
+
+.script-brad:nth-child(2) {
+  top: 50%;
+}
+
+.script-brad:nth-child(3) {
+  bottom: 7rem;
+}
+
+.company-paper.script .paper-page {
+  width: min(40rem, 100%);
+  padding: 5rem clamp(2.75rem, 8vw, 3rem) 4rem;
+  font-family: var(--font-script);
+  font-size: clamp(1rem, 1.45vw, 1.08rem);
+  line-height: 1.7;
+}
+
+/* Scene headings: typed in capitals, underlined in red pencil. */
+.script-heading {
+  width: fit-content;
+  margin: 0 0 2rem;
+  font-family: var(--font-script);
+  font-size: 1.05em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.script-heading::after {
+  content: '';
+  display: block;
+  height: 0.4em;
+  margin-top: 0.15em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7c40-4 100-5 196-2M14 10c50-2 110-3 170-1' fill='none' stroke='%23e3141b' stroke-width='1.6' stroke-linecap='round' opacity='.85'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+
+/* Signed in red pencil. */
+.company-paper.script .script-signoff {
+  width: fit-content;
+  margin: 1.5rem 0 0 auto;
+  color: var(--ink-red);
+  font-family: 'Caveat', cursive;
+  font-size: 2em;
+  transform: rotate(-4deg);
+}
+
+.script-motif {
+  margin-top: 5rem;
+}
+
+.script-motif .script-heading {
+  margin-inline: auto;
+}
+
+.script-motif .film-slot {
+  border-color: #000;
+  outline: 0.6rem solid #0b0b0b;
+}
+
+.company-paper.script .company-footer {
+  border-top: 1px dashed rgba(0, 0, 0, 0.25);
+  font-family: var(--font-script);
+  letter-spacing: 0.1em;
+}
+
+@media (max-width: 720px) {
+  .film-media {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .film-media .film-slot.poster {
+    width: min(60%, 16rem);
+    margin: 0 auto;
+  }
+
+  .film-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --holes: repeating-linear-gradient(90deg, transparent 0 7px, #d9d9d4 7px 14px, transparent 14px 21px);
+  }
+
+  /* Each episode a row: its frame, then its name beside it. */
+  .film-episodes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .film-episodes li {
+    display: grid;
+    grid-template-columns: 42% minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 1rem;
+    align-content: center;
+  }
+
+  .film-episodes .film-slot {
+    grid-row: span 2;
+    font-size: 0;
+    gap: 0;
+  }
+
+  .film-episodes .film-slot.video::before {
+    border-width: 0.5rem 0 0.5rem 0.85rem;
+  }
+
+  .film-episode-number {
+    align-self: end;
+    margin: 0 0 0.25rem;
+  }
+
+  .film-episode-title {
+    align-self: start;
+  }
+
+  .film-recent {
+    padding-top: 4.5rem;
+  }
+
+  .film-recent .film-logline {
+    font-size: 1.1rem;
+  }
+}
+
+/* ---- Exhibition: a gallery under the night sky ---------------------------
+   Deep indigo with faint stars, a spotlight sweeping slowly across, the logo
+   in white, gallery type (an elegant italic serif, labels in a modern sans)
+   with warm gold for the lights. It ends on an admission ticket. */
+:root:has(main.exhibition) {
+  --bg: #13102b;
+  --surface: #1c1838;
+  --line: #2d2950;
+  --text: #f2eee6;
+  --muted: #a7a3bf;
+  --accent: #e8c27a;
+  --gold: #e8c27a;
+  --font-gallery: 'Instrument Serif', 'Times New Roman', serif;
+  --font-label: 'Syne', 'Helvetica Neue', sans-serif;
+  /* Faint stars, two sizes, tiled. */
+  --stars:
+    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.55) 0 0.7px, transparent 1.2px),
+    radial-gradient(circle at 63% 9%, rgba(255, 255, 255, 0.4) 0 0.6px, transparent 1.1px),
+    radial-gradient(circle at 81% 57%, rgba(255, 255, 255, 0.5) 0 0.8px, transparent 1.3px),
+    radial-gradient(circle at 34% 72%, rgba(255, 255, 255, 0.35) 0 0.6px, transparent 1.1px),
+    radial-gradient(circle at 47% 38%, rgba(255, 244, 214, 0.6) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 92% 88%, rgba(255, 255, 255, 0.3) 0 0.6px, transparent 1.1px);
+}
+
+:root:has(main.exhibition) body {
+  background: var(--bg);
+}
+
+:root:has(main.exhibition) .site-header .logo img {
+  filter: invert(1);
+}
+
+/* What shows behind everything: the night sky, darker overhead, a little
+   warmer at the horizon. */
+.exhibition .company-hero {
+  background:
+    var(--stars) 0 0 / 260px 260px,
+    var(--stars) 130px 90px / 410px 410px,
+    radial-gradient(ellipse 90% 45% at 50% 105%, rgba(232, 160, 122, 0.16), transparent 70%),
+    linear-gradient(to bottom, #0b0a1e, #1a1540 70%, #251b45);
+}
+
+/* The spotlight: a soft beam from above, swinging with the scroll. */
+.exhibition-spotlight {
+  position: absolute;
+  top: -8vh;
+  left: 50%;
+  width: 160vmax;
+  height: 130vh;
+  background: conic-gradient(
+    from 158deg at 50% 0%,
+    transparent 0deg,
+    rgba(255, 238, 205, 0.1) 14deg,
+    rgba(255, 238, 205, 0.17) 22deg,
+    rgba(255, 238, 205, 0.1) 30deg,
+    transparent 44deg,
+    transparent 360deg
+  );
+  filter: blur(18px);
+  pointer-events: none;
+  transform: translateX(-50%) rotate(var(--sweep, 0deg));
+  transform-origin: 50% 0;
+}
+
+/* The logo is white on clear, so it needs no blending. */
+.exhibition .company-wordmark,
+.exhibition .company-welcome-logo {
+  mix-blend-mode: normal;
+}
+
+.exhibition .company-hero-inner .company-lead {
+  max-width: min(30em, 100%);
+  color: var(--text);
+  font-family: var(--font-gallery);
+  font-size: clamp(1.3rem, 2.1vw, 1.75rem);
+  line-height: 1.45;
+}
+
+.exhibition .company-blurb {
+  font-family: var(--font-gallery);
+}
+
+.exhibition .company-blurb p {
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  line-height: 1.4;
+}
+
+.exhibition .company-blurb em {
+  color: var(--gold);
+}
+
+/* To infinity and beyond: large, in italics, between two small stars. */
+.exhibition .company-blurb .company-motto {
+  font-family: var(--font-gallery);
+  font-size: clamp(2.2rem, 6vw, 4.4rem);
+  font-style: italic;
+  letter-spacing: 0;
+}
+
+.exhibition .company-motto::before,
+.exhibition .company-motto::after {
+  content: '\2726';
+  margin: 0 0.5em;
+  color: var(--gold);
+  font-size: 0.35em;
+  font-style: normal;
+  vertical-align: middle;
+}
+
+/* The closing line, like the title on a gallery wall. */
+.exhibition .company-journey .exhibition-coming {
+  max-width: 20ch;
+  margin: 0;
+  letter-spacing: 0;
+  font-family: var(--font-gallery);
+  font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.exhibition .company-journey .exhibition-coming::after {
+  display: none;
+}
+
+.exhibition-coming span {
+  color: var(--gold);
+  font-family: var(--font-label);
+  font-size: 0.85em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+/* ---- The ticket ----
+   Card stock, its top edge torn along the perforation where the stub came
+   off (a mask), the shadow on the wrapper so the mask doesn't cut it. */
+.exhibition-ticket-section {
+  padding: 0 1.5rem;
+}
+
+.exhibition-ticket {
+  width: min(34rem, 100%);
+  margin: 0 auto;
+  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 1px rgba(0, 0, 0, 0.4));
+}
+
+.ticket-card {
+  --perforation: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='12'%3E%3Cpath d='M0 6L2 3.5 4 5.5 6 2.8 8 5 10 3.2 12 5.6 14 6V12H0z'/%3E%3C/svg%3E");
+  padding: 2.75rem clamp(1.25rem, 5vw, 2.5rem) 1.75rem;
+  border-radius: 0 0 14px 14px;
+  background:
+    radial-gradient(ellipse 70% 50% at 80% 10%, rgba(232, 194, 122, 0.18), transparent 70%),
+    linear-gradient(170deg, #f8f2e4, #efe5d0);
+  color: #1d1a33;
+  text-align: center;
+  -webkit-mask:
+    var(--perforation) 0 0 / 14px 12px repeat-x,
+    linear-gradient(#000 0 0) 0 11px / 100% calc(100% - 11px) no-repeat;
+  mask:
+    var(--perforation) 0 0 / 14px 12px repeat-x,
+    linear-gradient(#000 0 0) 0 11px / 100% calc(100% - 11px) no-repeat;
+}
+
+.ticket-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid rgba(29, 26, 51, 0.25);
+  font-family: var(--font-label);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.ticket-head span:first-child,
+.ticket-head span:last-child {
+  color: #a77a2c;
+}
+
+.ticket-title {
+  margin: 2rem 0 1.5rem;
+  font-family: var(--font-gallery);
+  font-size: clamp(2.2rem, 6vw, 3.2rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.ticket-slot {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.8rem;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(232, 194, 122, 0.16), transparent 70%),
+    #1b1838;
+  color: #b9b4d3;
+  font-family: var(--font-label);
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.ticket-slot::before {
+  content: '';
+  border-style: solid;
+  border-width: 0.7rem 0 0.7rem 1.2rem;
+  border-color: transparent transparent transparent var(--gold);
+}
+
+/* The stub line, with a barcode and the ticket's number. */
+.ticket-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 2px dashed rgba(29, 26, 51, 0.22);
+  font-family: var(--font-label);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.ticket-code {
+  width: 9rem;
+  height: 1.6rem;
+  background: repeating-linear-gradient(
+    90deg,
+    #1d1a33 0 2px,
+    transparent 2px 4px,
+    #1d1a33 4px 5px,
+    transparent 5px 8px,
+    #1d1a33 8px 11px,
+    transparent 11px 12px
+  );
+}
+
+.exhibition-ticket-section .company-footer {
+  margin-top: 3rem;
+  color: var(--muted);
+  border-top-color: var(--line);
+  font-family: var(--font-label);
+}
+
+/* ---- Who We Are (the contact page): plain ---------------------------------
+   The same flow as the other pages with nothing added: near-white, black,
+   one typeface in a light weight, no artwork. */
+:root:has(main.contact-page) {
+  --bg: #f7f7f5;
+  --surface: #eeeeec;
+  --line: #dededb;
+  --text: #141414;
+  --muted: #6c6c69;
+  --accent: #141414;
+}
+
+/* Kept for screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* "Who We Are", large and light. The same type sets the small copy it
+   lands in, so the two scale into each other exactly. */
+.contact-title {
+  margin: 0;
+  font-family: var(--font);
+  font-size: clamp(3rem, 10vw, 8rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  will-change: transform, filter, opacity;
+}
+
+.contact-page .company-hero-inner {
+  gap: 2rem;
+}
+
+.contact-sub {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.contact-page .company-blurb {
+  font-family: var(--font);
+}
+
+.contact-page .company-blurb p {
+  max-width: 30ch;
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+.contact-page .company-blurb .contact-long {
+  max-width: 40ch;
+}
+
+/* The closing screen: Meet Neil, and his photo. */
+.contact-page .company-welcome {
+  margin-bottom: 1.5rem;
+}
+
+.contact-page .contact-slot {
+  font-size: clamp(1.6rem, 2.6vw, 2rem);
+  line-height: 1;
+}
+
+.contact-page .company-journey .contact-meet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0 0 2rem;
+  font-family: var(--font);
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.contact-page .company-journey .contact-meet::after {
+  display: none;
+}
+
+.contact-meet span {
+  color: var(--muted);
+  font-size: 0.42em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.contact-photo {
+  display: grid;
+  place-items: center;
+  width: min(15rem, 52vw);
+  aspect-ratio: 3 / 4;
+  background: #e7e7e4;
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* The sheet below: plain white, a rounded top and a soft shadow. */
+.contact-sheet {
+  border-radius: 1.5rem 1.5rem 0 0;
+  background: #fff;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.06);
+}
+
+.contact-sheet-inner {
+  box-sizing: border-box;
+  width: min(36rem, 100%);
+  margin: 0 auto;
+  padding: 5rem 1.5rem 4rem;
+}
+
+.contact-details {
+  display: grid;
+  gap: 2.5rem;
+  margin: 0;
+  font-family: var(--font);
+}
+
+.contact-details dt {
+  margin-bottom: 0.6rem;
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.contact-details dd {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 300;
+}
+
+.contact-details a {
+  color: inherit;
+  text-underline-offset: 0.25em;
+}
+
+.contact-details .contact-placeholder {
+  color: #9a9a96;
+  font-style: italic;
+}
+
+.contact-sheet .company-footer {
+  font-family: var(--font);
+}
+
 /* Debug scrubber for the fold (?debug). */
 .fold-debugger {
   position: fixed;
@@ -1509,20 +2482,49 @@ main.storybook {
   height: 4rem;
   padding: 0 clamp(1.25rem, 3vw, 2.5rem);
   border-bottom: 1px solid transparent;
-  background-color: color-mix(in srgb, var(--bg) 88%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  /* See-through, so it takes on the colour of the page under it. */
+  background-color: transparent;
   color: var(--text);
   line-height: 1;
   transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease;
 }
 
-.site-header.scrolled {
-  border-bottom-color: var(--line);
+.site-header.tucked:not(.home) {
+  /* Fully away, fade and all. */
+  transform: translateY(calc(-100% - 2rem));
 }
 
-.site-header.tucked:not(.home) {
-  transform: translateY(-100%);
+/* Behind the bar, the page's own colour fading to clear just below it, so
+   whatever scrolls under the links fades out rather than clashing. */
+.site-header:not(.home)::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -2rem;
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    var(--bg) 0,
+    color-mix(in srgb, var(--bg) 88%, transparent) 40%,
+    color-mix(in srgb, var(--bg) 45%, transparent) 72%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/* Wide screens: the section links share the space between the logo and the
+   contact icon equally, each centred in its share. */
+@media (min-width: 761px) {
+  .site-header:not(.home) nav {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    justify-items: center;
+    gap: 1rem;
+  }
+
+  .site-header:not(.home) .logo {
+    margin-right: 0;
+  }
 }
 
 .site-header + main {
