@@ -1091,6 +1091,51 @@ main.not-found p {
   border-color: transparent transparent transparent var(--pencil-soft);
 }
 
+/* A row whose photos are all still to come takes no room. */
+.paper-photos:empty {
+  display: none;
+}
+
+.paper-photo-media {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.paper-photo-media.video {
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.paper-photo.wide .paper-photo-media {
+  margin-bottom: 0.6rem;
+}
+
+/* What's still to come, said once, in the page's own hand. */
+.coming-soon {
+  margin: 0 auto;
+  text-align: center;
+  color: var(--pencil-soft, var(--muted));
+}
+
+.storybook .coming-soon {
+  font-family: var(--font-sketch);
+  font-size: 1.1rem;
+}
+
+.script-motif .coming-soon {
+  font-style: italic;
+}
+
+.ticket-card .coming-soon {
+  font-family: var(--font-gallery);
+  font-size: 1.35rem;
+  font-style: italic;
+  color: #b9b4d3;
+}
+
 .paper-photo.wide .paper-photo-slot {
   margin-bottom: 0.6rem;
 }
@@ -1634,6 +1679,16 @@ main.productions {
   padding-bottom: 4rem;
 }
 
+/* Until its poster, preview and stills are in, the first film is a title
+   card: a screen of its own, centred. (Drop this once they are.) */
+.film-premiere:not(:has(.film-media)) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding-top: 4rem;
+}
+
 /* Once into the films, the only stop left is Beyond Us. */
 :root.company-loose .film-premiere {
   scroll-snap-align: none;
@@ -1821,6 +1876,16 @@ main.productions {
   font-weight: 600;
 }
 
+/* How long until the premiere, marked in red like a tally on the slate. */
+.film-countdown {
+  display: inline-block;
+  margin-left: 1.1em;
+  padding: 0.25em 0.7em;
+  border: 1px solid var(--ink-red);
+  color: var(--ink-red);
+  font-weight: 600;
+}
+
 .film-episodes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1829,6 +1894,11 @@ main.productions {
   padding: 0;
   list-style: none;
   text-align: left;
+}
+
+/* Titles only, until the episodes' clips are in: centred. */
+.film-episodes:not(:has(.film-slot)) {
+  text-align: center;
 }
 
 .film-episodes li {
@@ -1983,7 +2053,7 @@ main.productions {
     gap: 1rem;
   }
 
-  .film-episodes li {
+  .film-episodes li:has(.film-slot) {
     display: grid;
     grid-template-columns: 42% minmax(0, 1fr);
     grid-template-rows: auto auto;
@@ -2896,5 +2966,132 @@ main.home {
   .company-journey > * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* How far down the page you are: a line across the very top of the screen,
+   growing from the left as the page scrolls (on the long pages, in browsers
+   that can tie an animation to the scroll). Each page draws it in its own
+   look; Who We Are keeps a plain hairline. */
+.scroll-progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  :root:has(main.company) .scroll-progress {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 11;
+    height: 2px;
+    background: var(--text);
+    opacity: 0.55;
+    transform-origin: 0 50%;
+    pointer-events: none;
+    animation: scroll-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+
+  /* The Company: a stroke of black ink, like the wordmark's brush. It's
+     uncovered rather than stretched, so the brush texture holds. */
+  :root:has(main.company) .scroll-progress {
+    height: 5px;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 12" preserveAspectRatio="none"><path d="M0 4.2 L8 4.4 L17 4.0 L25 3.0 L33 3.4 L42 3.0 L50 2.5 L58 3.3 L67 2.4 L75 1.9 L83 2.2 L92 2.3 L100 2.2 L108 2.3 L117 2.4 L125 2.4 L133 2.0 L142 2.7 L150 2.7 L158 2.6 L167 2.0 L175 2.6 L183 2.8 L192 2.1 L200 3.1 L208 2.8 L217 3.2 L225 2.8 L233 3.0 L242 2.3 L250 3.5 L258 2.7 L267 3.7 L275 3.3 L283 3.6 L292 3.1 L300 3.6 L308 3.4 L317 2.9 L325 3.7 L333 3.6 L342 3.0 L350 3.5 L358 3.5 L367 3.8 L375 3.4 L383 3.6 L392 4.2 L400 3.5 L408 3.6 L417 2.8 L425 3.0 L433 2.8 L442 3.2 L450 3.2 L458 2.9 L467 2.9 L475 2.9 L483 2.9 L492 2.7 L500 2.9 L508 3.0 L517 2.8 L525 2.4 L533 2.5 L542 2.5 L550 2.7 L558 2.7 L567 2.2 L575 2.0 L583 1.9 L592 2.3 L600 2.4 L608 1.8 L617 2.2 L625 2.1 L633 2.3 L642 2.1 L650 2.0 L658 2.5 L667 2.8 L675 2.3 L683 3.2 L692 2.5 L700 2.4 L708 2.8 L717 3.3 L725 2.9 L733 3.4 L742 3.0 L750 3.1 L758 3.6 L767 3.3 L775 3.3 L783 4.0 L792 3.7 L800 4.0 L808 3.5 L817 3.7 L825 3.7 L833 4.1 L842 4.3 L850 4.2 L858 4.0 L867 3.7 L875 3.3 L883 2.8 L892 2.9 L900 3.2 L908 3.2 L917 3.3 L925 2.7 L933 3.5 L942 2.8 L950 3.1 L958 3.4 L967 3.6 L975 2.1 L983 3.4 L992 2.8 L1000 2.4 L1000 9.3 L992 9.7 L983 8.9 L975 9.9 L967 9.0 L958 8.7 L950 8.6 L942 9.3 L933 9.2 L925 8.6 L917 7.9 L908 9.7 L900 8.3 L892 8.4 L883 8.8 L875 8.2 L867 8.2 L858 8.8 L850 8.1 L842 8.7 L833 8.3 L825 9.0 L817 7.5 L808 8.1 L800 8.9 L792 8.5 L783 8.7 L775 8.7 L767 8.7 L758 8.8 L750 9.0 L742 8.5 L733 8.4 L725 8.9 L717 8.9 L708 9.1 L700 9.0 L692 9.5 L683 9.2 L675 9.5 L667 8.7 L658 9.3 L650 9.4 L642 10.3 L633 9.9 L625 9.0 L617 9.8 L608 10.2 L600 9.8 L592 9.6 L583 9.9 L575 10.2 L567 9.4 L558 10.0 L550 9.1 L542 9.8 L533 9.3 L525 9.0 L517 10.2 L508 9.4 L500 8.6 L492 8.6 L483 9.0 L475 9.8 L467 9.2 L458 9.4 L450 8.2 L442 9.4 L433 8.8 L425 8.6 L417 8.3 L408 8.0 L400 8.0 L392 8.8 L383 8.1 L375 8.3 L367 7.5 L358 7.6 L350 8.0 L342 8.0 L333 7.9 L325 9.0 L317 9.1 L308 8.8 L300 9.0 L292 8.3 L283 8.5 L275 8.1 L267 9.2 L258 9.0 L250 9.3 L242 9.2 L233 8.6 L225 9.1 L217 8.4 L208 9.2 L200 9.8 L192 9.7 L183 9.6 L175 9.5 L167 10.0 L158 9.7 L150 8.7 L142 9.6 L133 10.3 L125 10.1 L117 9.5 L108 9.4 L100 9.5 L92 8.9 L83 9.7 L75 9.9 L67 9.0 L58 8.8 L50 10.0 L42 9.6 L33 8.5 L25 8.1 L17 7.4 L8 7.5 L0 7.6Z" fill="%23141312"/><path d="M244 4.8 H404" stroke="%23fff3eb" stroke-width="0.6"/><path d="M165 4.7 H238" stroke="%23fff3eb" stroke-width="0.6"/><path d="M206 5.4 H365" stroke="%23fff3eb" stroke-width="0.6"/><path d="M312 6.8 H419" stroke="%23fff3eb" stroke-width="0.6"/><path d="M296 6.0 H393" stroke="%23fff3eb" stroke-width="0.6"/><path d="M182 5.5 H256" stroke="%23fff3eb" stroke-width="0.6"/><path d="M18 4.6 H90" stroke="%23fff3eb" stroke-width="0.6"/><path d="M18 6.0 H151" stroke="%23fff3eb" stroke-width="0.6"/><path d="M194 5.9 H299" stroke="%23fff3eb" stroke-width="0.6"/><path d="M457 6.5 H510" stroke="%23fff3eb" stroke-width="0.6"/><path d="M665 6.5 H760" stroke="%23fff3eb" stroke-width="0.6"/><path d="M559 7.2 H705" stroke="%23fff3eb" stroke-width="0.6"/><path d="M518 6.6 H597" stroke="%23fff3eb" stroke-width="0.6"/><path d="M235 5.1 H318" stroke="%23fff3eb" stroke-width="0.6"/></svg>') 0 0 / 100% 100% no-repeat;
+    opacity: 0.85;
+    animation-name: scroll-reveal;
+  }
+
+  /* The Moving Storybook: a pencil line, gone over twice. */
+  :root:has(main.storybook) .scroll-progress {
+    height: 5px;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 6" preserveAspectRatio="none"><g fill="none" stroke="%232e2b2b" stroke-linecap="round"><path d="M0 2.84 L25 3.26 L50 3.23 L75 2.95 L100 3.00 L125 2.87 L150 2.83 L175 2.75 L200 2.26 L225 2.09 L250 2.38 L275 2.10 L300 2.23 L325 1.86 L350 2.14 L375 2.37 L400 2.25 L425 2.76 L450 2.89 L475 2.59 L500 2.71 L525 3.06 L550 3.31 L575 3.04 L600 2.92 L625 2.94 L650 2.62 L675 2.58 L700 2.54 L725 2.42 L750 2.16 L775 2.05 L800 1.98 L825 2.08 L850 2.02 L875 1.95 L900 2.46 L925 2.45 L950 2.65 L975 2.57 L1000 3.11" stroke-width="1.3" opacity=".75"/><path d="M0 2.91 L25 2.75 L50 2.85 L75 2.74 L100 2.76 L125 3.03 L150 3.44 L175 3.55 L200 3.72 L225 3.62 L250 3.93 L275 3.91 L300 3.92 L325 3.90 L350 3.91 L375 4.18 L400 3.99 L425 3.82 L450 3.63 L475 3.15 L500 3.05 L525 3.08 L550 3.05 L575 3.08 L600 3.11 L625 2.79 L650 3.17 L675 3.36 L700 3.45 L725 3.47 L750 3.79 L775 3.74 L800 4.26 L825 4.28 L850 4.12 L875 3.94 L900 4.13 L925 3.82 L950 3.81 L975 3.61 L1000 3.26" stroke-width=".9" opacity=".45"/></g></svg>') 0 0 / 100% 100% no-repeat;
+    opacity: 1;
+  }
+
+  /* Productions: a video player's seek bar: a faint track, the part
+     played in red, and the playhead dot at its end. */
+  :root:has(main.productions) .scroll-progress {
+    top: 5px;
+    height: 3px;
+    background: rgba(140, 140, 140, 0.35);
+    opacity: 1;
+    container-type: inline-size;
+    animation: none;
+  }
+
+  :root:has(main.productions) .scroll-progress::before,
+  :root:has(main.productions) .scroll-progress::after {
+    content: '';
+    position: absolute;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root block);
+  }
+
+  :root:has(main.productions) .scroll-progress::before {
+    inset: 0;
+    background: var(--ink-red);
+    transform-origin: 0 50%;
+    animation-name: scroll-progress;
+  }
+
+  :root:has(main.productions) .scroll-progress::after {
+    top: 50%;
+    left: 0;
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5.5px;
+    border-radius: 50%;
+    background: var(--ink-red);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    animation-name: scroll-playhead;
+  }
+
+  /* Exhibition: a thread of gold light, brightest at its leading end. */
+  :root:has(main.exhibition) .scroll-progress {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold));
+    box-shadow: 0 0 10px 1px color-mix(in srgb, var(--gold) 60%, transparent);
+    opacity: 1;
+    animation-name: scroll-progress;
+  }
+
+  /* Who We Are: plain. */
+  :root:has(main.contact-page) .scroll-progress {
+    height: 2px;
+    background: var(--text);
+    opacity: 0.55;
+    animation-name: scroll-progress;
+  }
+}
+
+@keyframes scroll-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* The Productions playhead, travelling the width of the bar. */
+@keyframes scroll-playhead {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100cqw);
+  }
+}
+
+/* Uncovering, for the textured lines (stretching would smear them). */
+@keyframes scroll-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
   }
 }

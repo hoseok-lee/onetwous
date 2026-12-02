@@ -1,15 +1,27 @@
 import { tornOutline } from '../scrollStory.js'
 
-// A photo (or a clip) taped to the paper. For now each holds a placeholder,
-// labelled with what goes there.
-export function Photo({ tilt, label = 'Team photo', caption, wide = false, video = false }) {
+// A photo (or a clip) taped to the paper. Without a src it isn't shown, so
+// a photo or clip still to come leaves no empty box; give it one (an
+// imported image, or a video with video) and it appears. fallback, if
+// given, shows in its place until then.
+export function Photo({ src, tilt, label = 'Team photo', caption, wide = false, video = false, fallback = null }) {
+  if (!src) return fallback
   return (
     <figure className={['paper-photo', wide && 'wide'].filter(Boolean).join(' ')} style={{ '--tilt': tilt }}>
       <span className="paper-tape" aria-hidden="true" />
-      <div className={video ? 'paper-photo-slot video' : 'paper-photo-slot'}>{label}</div>
+      {video ? (
+        <video className="paper-photo-media video" src={src} controls playsInline preload="metadata" aria-label={label} />
+      ) : (
+        <img className="paper-photo-media" src={src} alt={label} />
+      )}
       {caption && <figcaption>{caption}</figcaption>}
     </figure>
   )
+}
+
+// What's still to come, said once, plainly, in the page's own hand.
+export function ComingSoon({ children = 'Coming soon' }) {
+  return <p className="coming-soon">{children}</p>
 }
 
 // A sheet of paper to finish a page on, its top edge showing at the foot of

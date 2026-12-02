@@ -1,28 +1,25 @@
 import { useEffect, useRef } from 'react'
-import { Link } from 'react-router'
+import SiteFooter from '../components/SiteFooter.jsx'
+import PageFonts from '../components/PageFonts.jsx'
 import poster from '../assets/productions/poster.jpg'
 import { prefersReducedMotion, useFreeScrollOnPaper, useParallax } from '../scrollStory.js'
+import { BEYOND_US_RELEASE, daysUntil } from '../site.js'
 
-// A space still to be filled (a poster, a clip, a still), marked with what
-// goes there.
-function FilmSlot({ label, shape = 'wide', video = false }) {
+// Beyond Us's release: the date and how long to go, then "out now".
+function ReleaseLine() {
+  const days = daysUntil(BEYOND_US_RELEASE)
+  if (days <= 0) {
+    return (
+      <p className="film-release">
+        Full film <strong>out now</strong>
+      </p>
+    )
+  }
   return (
-    <div className={`film-slot ${shape}${video ? ' video' : ''}`} role="img" aria-label={`${label} (coming soon)`}>
-      <span>{label}</span>
-    </div>
-  )
-}
-
-// The stills, on a strip of film.
-function FilmStrip() {
-  return (
-    <div className="film-strip" role="img" aria-label="Film stills (coming soon)">
-      {[1, 2, 3, 4].map((n) => (
-        <div className="film-strip-frame" key={n}>
-          <span>Still {n}</span>
-        </div>
-      ))}
-    </div>
+    <p className="film-release">
+      Premieres <strong>December 10, 2026</strong>
+      <span className="film-countdown">{days === 1 ? 'Tomorrow' : `In ${days} days`}</span>
+    </p>
   )
 }
 
@@ -86,6 +83,7 @@ function Productions() {
 
   return (
     <main className="company productions aligned-wordmark" ref={pageRef}>
+      <PageFonts path="/productions" />
       <div className="company-snap-top" aria-hidden="true" />
       {/* The poster alone on the first screen. It stays put (sticky) behind
           the page; the copy underneath holds the first screen's place. */}
@@ -131,15 +129,8 @@ function Productions() {
           </h2>
           <p className="film-presents">A OneTwoUs Film</p>
           <p className="film-date">Coming Spring 2027</p>
-
-          <div className="film-media">
-            <FilmSlot label="Film poster" shape="poster" />
-            <FilmSlot label="Video preview" video />
-          </div>
-          <FilmStrip />
-
-          <h3 className="film-heading">Synopsis + Credits</h3>
-          <p className="film-placeholder">Synopsis and credits to come</p>
+          {/* The poster, a preview, stills, and the synopsis and credits
+              come in here as they're ready. */}
         </section>
 
         <section className="film-recent" aria-labelledby="beyond-us">
@@ -151,9 +142,7 @@ function Productions() {
             A three-episode prologue film series introducing the vision and story behind OneTwoUs, leading up to the
             company&rsquo;s official launch.
           </p>
-          <p className="film-release">
-            Full film release: <strong>December 10, 2026</strong>
-          </p>
+          <ReleaseLine />
 
           <ol className="film-episodes">
             {[
@@ -162,7 +151,6 @@ function Productions() {
               ['Three', 'One of Us'],
             ].map(([n, title]) => (
               <li key={n}>
-                <FilmSlot label={`Episode ${n}`} video />
                 <p className="film-episode-number">Episode {n}</p>
                 <p className="film-episode-title">{title}</p>
               </li>
@@ -203,16 +191,10 @@ function Productions() {
               <h2 id="productions-hopes" className="script-heading">
                 Hopes and Dreams
               </h2>
-              <FilmSlot label="Vlog: Neil speaking" video />
+              <p className="coming-soon">A vlog from Neil, coming soon.</p>
             </section>
           </div>
-          <footer className="company-footer">
-            <span>OneTwoUs Productions</span>
-            <span>Toronto, Canada</span>
-            <Link to="/contact" viewTransition>
-              Contact
-            </Link>
-          </footer>
+          <SiteFooter name="OneTwoUs Productions" />
         </div>
       </section>
     </main>

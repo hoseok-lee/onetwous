@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { PaperSheet, Photo } from '../components/Paper.jsx'
+import SiteFooter from '../components/SiteFooter.jsx'
+import PageFonts from '../components/PageFonts.jsx'
+import { ComingSoon, PaperSheet, Photo } from '../components/Paper.jsx'
 import {
   prefersReducedMotion,
   useFreeScrollOnPaper,
@@ -10,7 +12,7 @@ import {
 import hand from '../assets/company/hand.png'
 import wordmark from '../assets/company/logo.png'
 import background from '../assets/company_background.mp4'
-import { Link } from 'react-router'
+import { REGISTER_HREF } from '../site.js'
 
 // The click-through intro (hand, then the line over the clips) before the
 // page. Off for now, while the sections are being compared; true brings it back.
@@ -185,6 +187,7 @@ function Company() {
   return (
     <>
       <main className="company aligned-wordmark" ref={pageRef}>
+        <PageFonts path="/company" />
         <div className="company-snap-top" aria-hidden="true" />
         {/* The first screen: the wordmark with the opening lines under it.
             The wordmark stays put (sticky) while the lines scroll away with
@@ -255,9 +258,9 @@ function Company() {
               <p>Year One launch season begins</p>
             </li>
           </ol>
-          <Link className="company-button" to="/contact" viewTransition>
+          <a className="company-button" href={REGISTER_HREF}>
             Register your interest
-          </Link>
+          </a>
         </section>
 
         {/* The page turns to paper here: a sheet with a torn top, its edge
@@ -265,15 +268,7 @@ function Company() {
         <PaperSheet
           paperRef={paperRef}
           labelledBy="first-team"
-          footer={
-            <footer className="company-footer">
-              <span>OneTwoUs, The Company</span>
-              <span>Toronto, Canada</span>
-              <Link to="/contact" viewTransition>
-                Contact
-              </Link>
-            </footer>
-          }
+          footer={<SiteFooter name="OneTwoUs, The Company" />}
         >
           <h2 id="first-team" className="paper-title">
             The First Team
@@ -378,9 +373,8 @@ function Company() {
             friends. Thank you endlessly for joining me on this journey.
           </p>
 
-          <h3 className="paper-name">Full Credit</h3>
-          {/* Placeholder until the full credit list is in. */}
-          <p className="paper-placeholder">Full credit list to come</p>
+          {/* The full credit list goes here, under its own heading
+              (<h3 className="paper-name">Full Credit</h3>), once it's in. */}
 
           {/* A small section of its own, after the landing's "Hopes and
               dreams" line. */}
@@ -389,7 +383,13 @@ function Company() {
               Hopes and Dreams
             </h2>
             <div className="paper-photos">
-              <Photo tilt="-1deg" label="Video: Neil speaking" wide video />
+              <Photo
+                tilt="-1deg"
+                label="Video: Neil speaking"
+                wide
+                video
+                fallback={<ComingSoon>A video from Neil, coming soon.</ComingSoon>}
+              />
             </div>
           </section>
         </PaperSheet>

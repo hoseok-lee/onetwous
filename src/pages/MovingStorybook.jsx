@@ -1,6 +1,7 @@
 import { useCallback, useRef } from 'react'
-import { Link } from 'react-router'
-import { PaperSheet, Photo } from '../components/Paper.jsx'
+import SiteFooter from '../components/SiteFooter.jsx'
+import PageFonts from '../components/PageFonts.jsx'
+import { ComingSoon, PaperSheet, Photo } from '../components/Paper.jsx'
 import logo from '../assets/storybook/logo.png'
 import logoTitle from '../assets/storybook/logo-title.png'
 import logoSketch from '../assets/storybook/logo-sketch.png'
@@ -42,6 +43,7 @@ function MovingStorybook() {
 
   return (
     <main className="company storybook" ref={pageRef}>
+      <PageFonts path="/moving-storybook" />
       <div className="company-snap-top" aria-hidden="true" />
       {/* The first screen is the logo alone, edge to edge. It stays put
           (sticky) behind the page; the copy underneath holds the first
@@ -130,15 +132,7 @@ function MovingStorybook() {
         paperRef={paperRef}
         labelledBy="storybook-hopes"
         edge="spiral"
-        footer={
-          <footer className="company-footer">
-            <span>The Moving Storybook</span>
-            <span>Toronto, Canada</span>
-            <Link to="/contact" viewTransition>
-              Contact
-            </Link>
-          </footer>
-        }
+        footer={<SiteFooter name="The Moving Storybook" />}
       >
         {/* A small section of its own, after the landing's "Hopes and
             dreams" line. */}
@@ -147,7 +141,13 @@ function MovingStorybook() {
             Hopes and Dreams
           </h2>
           <div className="paper-photos">
-            <Photo tilt="-1deg" label="Vlog: Neil speaking" wide video />
+            <Photo
+              tilt="-1deg"
+              label="Vlog: Neil speaking"
+              wide
+              video
+              fallback={<ComingSoon>A vlog from Neil, coming soon.</ComingSoon>}
+            />
           </div>
         </section>
       </PaperSheet>

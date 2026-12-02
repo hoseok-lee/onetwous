@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { Link } from 'react-router'
+import SiteFooter from '../components/SiteFooter.jsx'
+import PageFonts from '../components/PageFonts.jsx'
 import logo from '../assets/exhibition/logo.png'
 import {
   prefersReducedMotion,
@@ -64,6 +65,7 @@ function Exhibition() {
 
   return (
     <main className="company exhibition aligned-wordmark" ref={pageRef}>
+      <PageFonts path="/exhibition" />
       <div className="company-snap-top" aria-hidden="true" />
       {/* The logo stays put (sticky) while the opening line scrolls away with
           the page, so each is laid out twice, invisibly in the other's layer,
@@ -131,22 +133,14 @@ function Exhibition() {
             <h2 id="exhibition-hopes" className="ticket-title">
               Hopes and Dreams
             </h2>
-            <div className="ticket-slot" role="img" aria-label="Vlog: Neil speaking (coming soon)">
-              <span>Vlog: Neil speaking</span>
-            </div>
+            <p className="coming-soon">A vlog from Neil, coming soon.</p>
             <div className="ticket-foot" aria-hidden="true">
               <span className="ticket-code" />
               <span>No. 0012</span>
             </div>
           </div>
         </div>
-        <footer className="company-footer">
-          <span>OneTwoUs Exhibition</span>
-          <span>Toronto, Canada</span>
-          <Link to="/contact" viewTransition>
-            Contact
-          </Link>
-        </footer>
+        <SiteFooter name="OneTwoUs Exhibition" />
       </section>
     </main>
   )
