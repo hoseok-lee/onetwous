@@ -25,3 +25,9 @@ dist-ssr
 
 # Landing animation recordings (npm run record:landing)
 recordings
+
+# Kept on this computer only
+TODO.md
+.claude/
+src/assets/Preliminary Media Logos/
+src/assets/company/wordmark-white.png
