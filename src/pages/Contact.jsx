@@ -1,4 +1,6 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import SiteFooter from '../components/SiteFooter.jsx'
+import PageFonts from '../components/PageFonts.jsx'
 import {
   prefersReducedMotion,
   useFreeScrollOnPaper,
@@ -6,10 +8,35 @@ import {
   useParallax,
   useShownOnce,
 } from '../scrollStory.js'
+import { EMAIL } from '../site.js'
 
-const EMAIL = 'neilyneilyneil@onetwous.co'
+// Set once the corrections have been written in during this visit.
+const WRITTEN_KEY = 'onetwous:who-i-am-written'
 
-function OpeningLines({ hidden = false }) {
+// "Who We Are", corrected: "We Are" is painted over with whiteout (a
+// correction pen, in two passes) and "I am" written over it in pen, since
+// there is only one. It plays once as the page opens; done shows it already
+// corrected. Drawn over the words, so the title keeps its size and lines up
+// with its copies.
+function WhoWeAre({ done = false }) {
+  return (
+    <>
+      Who{' '}
+      <span className={done ? 'contact-scratch done' : 'contact-scratch'}>
+        <del>We Are</del>
+        <svg className="contact-whiteout" viewBox="0 0 80 24" preserveAspectRatio="none" aria-hidden="true">
+          <path pathLength="1" d="M5 8C22 6.5 44 7.5 75 7" />
+          <path pathLength="1" d="M75 16.5C52 17.5 28 16 5 17.5" />
+        </svg>
+        <ins>I&nbsp; am</ins>
+      </span>
+    </>
+  )
+}
+
+// Written in by hand once "I am" is (see .contact-sub), unless written
+// already; lineRef is on it.
+function OpeningLines({ hidden = false, written = false, lineRef }) {
   return (
     <div
       className="company-hero-text"
@@ -17,7 +44,9 @@ function OpeningLines({ hidden = false }) {
       style={hidden ? { visibility: 'hidden' } : undefined}
       data-fade={hidden ? undefined : 'top'}
     >
-      <p className="contact-sub">Ironically, there is only one.</p>
+      <p className={written ? 'contact-sub written' : 'contact-sub'} ref={lineRef}>
+        Ironically, there is only one.
+      </p>
     </div>
   )
 }
@@ -25,7 +54,7 @@ function OpeningLines({ hidden = false }) {
 // Who We Are: laid out like the other pages, but plain (black on white, one
 // typeface, no artwork). "Who We Are" fills the first screen and stays
 // behind, blurred, while the lines scroll past; it settles, small, over the
-// closing screen (Meet Neil), and a plain sheet below has the rest.
+// closing screen (Neil's name tag), and a plain sheet below has the rest.
 function Contact() {
   const pageRef = useRef(null)
   const titleRef = useRef(null)
@@ -38,8 +67,56 @@ function Contact() {
   useLogoGlide({ logoRef: titleRef, slotRef, lastStopRef, sectionRef: closingRef })
   useFreeScrollOnPaper(sheetRef)
 
+  // The corrections are written in (whiteout, "I am", then the line under
+  // it) the first time the page is opened in a visit; after that, and with
+  // reduced motion, they're simply there.
+  const [written] = useState(() => {
+    if (prefersReducedMotion()) return true
+    try {
+      return sessionStorage.getItem(WRITTEN_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+
+  // The page holds still while they're written, and lets go once the last
+  // is done.
+  const lineRef = useRef(null)
+  useEffect(() => {
+    if (written) return
+    try {
+      sessionStorage.setItem(WRITTEN_KEY, '1')
+    } catch {
+      // Storage unavailable: it'll just play again next time.
+    }
+    const line = lineRef.current
+    const stop = (event) => event.preventDefault()
+    const scrollKeys = new Set([' ', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'])
+    const stopKeys = (event) => {
+      if (scrollKeys.has(event.key)) event.preventDefault()
+    }
+    let held = true
+    const release = () => {
+      if (!held) return
+      held = false
+      window.removeEventListener('wheel', stop)
+      window.removeEventListener('touchmove', stop)
+      window.removeEventListener('keydown', stopKeys)
+      line.removeEventListener('animationend', release)
+      clearTimeout(timer)
+    }
+    window.addEventListener('wheel', stop, { passive: false })
+    window.addEventListener('touchmove', stop, { passive: false })
+    window.addEventListener('keydown', stopKeys)
+    line.addEventListener('animationend', release)
+    // In case the animation never runs (a background tab, say).
+    const timer = setTimeout(release, 6000)
+    return release
+  }, [written])
+
   return (
     <main className="company contact-page" ref={pageRef}>
+      <PageFonts path="/contact" />
       <div className="company-snap-top" aria-hidden="true" />
       {/* "Who We Are" stays put (sticky) while the line under it scrolls away
           with the page, so each is laid out twice, invisibly in the other's
@@ -47,7 +124,7 @@ function Contact() {
       <section className="company-hero">
         <div className="company-hero-inner">
           <h1 className="contact-title" ref={titleRef}>
-            Who We Are
+            <WhoWeAre done={written} />
           </h1>
           <OpeningLines hidden />
         </div>
@@ -55,9 +132,9 @@ function Contact() {
       <section className="company-first">
         <div className="company-hero-inner">
           <p className="contact-title" aria-hidden="true" style={{ visibility: 'hidden' }}>
-            Who We Are
+            <WhoWeAre done />
           </p>
-          <OpeningLines />
+          <OpeningLines written={written} lineRef={lineRef} />
         </div>
       </section>
 
@@ -90,16 +167,21 @@ function Contact() {
             aria-hidden="true"
             style={prefersReducedMotion() ? undefined : { visibility: 'hidden' }}
           >
-            Who We Are
+            <WhoWeAre done />
           </p>
         </div>
-        <h2 className="contact-meet">
-          Meet Neil,
-          <span>Founder and Artistic Director of OneTwoUs.</span>
+        {/* A "Hello, my name is" sticker, filled in by hand. */}
+        <h2 className="contact-meet name-tag">
+          <span className="name-tag-head">
+            <span className="name-tag-hello">Hello</span>
+            <span className="name-tag-my">my name is</span>
+          </span>
+          <span className="name-tag-body">
+            <span className="name-tag-name">Neil</span>
+            <span className="name-tag-role">Founder and Artistic Director of OneTwoUs.</span>
+          </span>
         </h2>
-        <div className="contact-photo" role="img" aria-label="Photo of Neil (coming soon)">
-          <span>Photo</span>
-        </div>
+        {/* Neil's photo goes here (.contact-photo, styled), once it's in. */}
       </section>
 
       {/* The rest, on a plain sheet that slides up from the foot of the
@@ -110,18 +192,8 @@ function Contact() {
             More about Neil
           </h2>
           <dl className="contact-details">
-            <div>
-              <dt>Biography</dt>
-              <dd className="contact-placeholder">Biography to come</dd>
-            </div>
-            <div>
-              <dt>Portfolio</dt>
-              <dd className="contact-placeholder">Portfolio to come</dd>
-            </div>
-            <div>
-              <dt>Instagram</dt>
-              <dd className="contact-placeholder">Link to come</dd>
-            </div>
+            {/* Biography, Portfolio and Instagram go here as they're
+                ready, each a <div><dt>…</dt><dd>…</dd></div>. */}
             <div>
               <dt>Email</dt>
               <dd>
@@ -130,10 +202,7 @@ function Contact() {
             </div>
           </dl>
         </div>
-        <footer className="company-footer">
-          <span>OneTwoUs</span>
-          <span>Toronto, Canada</span>
-        </footer>
+        <SiteFooter />
       </section>
     </main>
   )
