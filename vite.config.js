@@ -4,6 +4,6 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  // Served from https://hoseok-lee.github.io/onetwous/
-  base: '/onetwous/',
+  // Served from https://onetwous.co/ (GitHub Pages, custom domain)
+  base: '/',
 })
