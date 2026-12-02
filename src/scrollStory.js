@@ -115,7 +115,12 @@ export function useParallax(ref, enabled = true) {
 // dimmed. Coming to the closing section, it sharpens again and settles into
 // the slot left for it there. It holds still until the last line before the
 // closing section (lastStopRef) leaves the middle of the screen. onProgress,
-// if given, hears how far along it is (0 to 1) on every frame.
+// if given, hears how far along it is (0 to 1) as the page scrolls.
+//
+// Where the browser has scroll timelines, the whole movement is one
+// animation played straight from the scroll position, so the logo moves in
+// the same frame as the page (set from script on each scroll, it would trail
+// the page by a frame and judder). Elsewhere it's set from script.
 export function useLogoGlide({ logoRef, slotRef, lastStopRef, sectionRef, onProgress }, enabled = true) {
   useEffect(() => {
     if (!enabled || prefersReducedMotion()) return
@@ -123,6 +128,74 @@ export function useLogoGlide({ logoRef, slotRef, lastStopRef, sectionRef, onProg
     const slot = slotRef.current
     const section = sectionRef.current
     const lastStop = lastStopRef.current
+    const scroller = document.scrollingElement || document.documentElement
+    // smoothstep (3t² - 2t³) exactly, as a timing function.
+    const SMOOTHSTEP = 'cubic-bezier(0.33333, 0, 0.66667, 1)'
+
+    if (typeof window.ScrollTimeline === 'function') {
+      let animation = null
+      let span = { from: 0, to: 1 }
+      const progress = () => {
+        const t = Math.min(1, Math.max(0, (window.scrollY - span.from) / (span.to - span.from)))
+        return t * t * (3 - 2 * t)
+      }
+      const build = () => {
+        animation?.cancel()
+        logo.style.transform = logo.style.filter = logo.style.opacity = ''
+        const height = window.innerHeight
+        const y = window.scrollY
+        const end = Math.max(1, scroller.scrollHeight - height)
+        // The scroll positions that matter: the last line's stop, and the
+        // closing section's (centred, or for one taller than the screen, as
+        // far as it goes).
+        const line = lastStop.getBoundingClientRect()
+        const from = y + line.top + line.height / 2 - height / 2
+        const box = section.getBoundingClientRect()
+        const to = Math.min(end, y + box.top + box.height / 2 - height / 2 - Math.max(0, box.height - height) / 2)
+        span = { from, to }
+        const awayAt = Math.min(height * 0.6, from)
+        // The logo stays put (sticky); where its slot will be on screen once
+        // the section has stopped.
+        const rect = logo.getBoundingClientRect()
+        const target = slot.getBoundingClientRect()
+        const dx = target.left + target.width / 2 - (rect.left + rect.width / 2)
+        const dy = target.top + (y - to) + target.height / 2 - (rect.top + rect.height / 2)
+        const scale = target.width / rect.width
+        const at = (px) => Math.min(1, Math.max(0, px / end))
+        const moved = (shift) => `translate3d(${dx.toFixed(1)}px, ${(dy - shift).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`
+        const still = 'translate3d(0px, 0px, 0) scale(1)'
+        animation = logo.animate(
+          [
+            { offset: 0, transform: still, filter: 'blur(0px)', opacity: 1 },
+            { offset: at(awayAt), transform: still, filter: 'blur(8px)', opacity: 0.25 },
+            { offset: at(from), transform: still, filter: 'blur(8px)', opacity: 0.25, easing: SMOOTHSTEP },
+            { offset: at(to), transform: moved(0), filter: 'blur(0px)', opacity: 1 },
+            // Past the stop, it goes on up with the page.
+            { offset: 1, transform: moved(end - to), filter: 'blur(0px)', opacity: 1 },
+          ],
+          { timeline: new window.ScrollTimeline({ source: scroller, axis: 'block' }), fill: 'both', easing: 'linear' },
+        )
+        onProgress?.(progress())
+      }
+      let frame = 0
+      const rebuild = () => {
+        if (!frame) frame = requestAnimationFrame(() => ((frame = 0), build()))
+      }
+      const onScroll = () => onProgress?.(progress())
+      build()
+      const resized = new ResizeObserver(rebuild)
+      resized.observe(document.body)
+      window.addEventListener('resize', rebuild)
+      window.addEventListener('scroll', onScroll, { passive: true })
+      return () => {
+        cancelAnimationFrame(frame)
+        resized.disconnect()
+        window.removeEventListener('resize', rebuild)
+        window.removeEventListener('scroll', onScroll)
+        animation?.cancel()
+      }
+    }
+
     let frame = 0
     let moved = { x: 0, y: 0, scale: 1 }
     const update = () => {
