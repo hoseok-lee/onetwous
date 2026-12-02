@@ -1534,10 +1534,6 @@ main.storybook {
   --line: #262626;
 }
 
-:root.lights-down .site-header .logo img {
-  filter: invert(1);
-}
-
 /* The first screen: the poster, placed (see "aligned-wordmark") so its
    OneTwoUs lettering matches the other pages'. */
 .productions .company-hero,
@@ -2051,10 +2047,6 @@ main.productions {
   background: var(--bg);
 }
 
-:root:has(main.exhibition) .site-header .logo img {
-  filter: invert(1);
-}
-
 /* What shows behind everything: the night sky, darker overhead, a little
    warmer at the horizon. */
 .exhibition .company-hero {
@@ -2522,19 +2514,162 @@ main.productions {
   background: #000;
 }
 
-/* Arriving from the landing page, the video rises slowly out of black. */
-.home-video.intro {
-  animation: intro-fade-in 2.5s ease 0.4s backwards;
+/* Over the video: the name, a line, what's coming up and the way in,
+   centred on the screen in white. */
+main.home {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: 100svh;
+  max-width: none;
+  padding: 6rem clamp(1.25rem, 5vw, 3rem) 3rem;
+  color: #fff;
 }
 
-@keyframes intro-fade-in {
+.home-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: home-rise 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;
+}
+
+@keyframes home-rise {
   from {
     opacity: 0;
+    transform: translateY(0.75rem);
   }
 }
 
-/* A thin bar across the top of every page except the landing and home
-   pages: the logo on the left, the sections and contact on the right. It
+.home-hand {
+  width: clamp(5.5rem, 14vh, 8.5rem);
+  height: auto;
+  margin-bottom: 0.75rem;
+  filter: invert(1);
+  opacity: 0.92;
+}
+
+.home-wordmark {
+  margin: 0;
+  line-height: 0;
+}
+
+.home-wordmark img {
+  width: min(34rem, 82vw);
+  height: auto;
+}
+
+.home-line {
+  margin: 1.5rem 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.15rem, 2.4vw, 1.5rem);
+  font-style: italic;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.home-dates {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.75rem;
+  margin: 2.5rem 0 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem 2rem;
+  margin-top: 2rem;
+}
+
+.home-button {
+  display: inline-block;
+  padding: 0.95em 2em;
+  border: 1px solid #fff;
+  background: #fff;
+  color: #000;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.home-button:hover,
+.home-button:focus-visible {
+  background: transparent;
+  color: #fff;
+}
+
+.home-link {
+  padding: 0.4em 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+  color: #fff;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: border-color 0.3s ease;
+}
+
+.home-link:hover,
+.home-link:focus-visible {
+  border-color: #fff;
+}
+
+.home-premiere {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8em;
+  margin-top: 2.25rem;
+  padding: 0.55em 1.1em;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: border-color 0.3s ease, color 0.3s ease;
+}
+
+.home-premiere span:first-child {
+  color: #e3141b;
+  font-weight: 600;
+}
+
+.home-premiere:hover,
+.home-premiere:focus-visible {
+  border-color: #fff;
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-content {
+    animation: none;
+  }
+}
+
+/* The menu bar over the video: white, with a dark fade behind it. */
+:root:has(.home-video) .site-header {
+  --bg: #000;
+  --text: #fff;
+  --muted: rgba(255, 255, 255, 0.75);
+  --line: rgba(255, 255, 255, 0.2);
+}
+
+/* A thin bar across the top of every page: the logo on the left, the
+   sections and contact on the right. It
    tucks away while scrolling down, and gains a hairline once scrolled. */
 .site-header {
   position: fixed;
@@ -2557,14 +2692,14 @@ main.productions {
   transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease;
 }
 
-.site-header.tucked:not(.home) {
+.site-header.tucked {
   /* Fully away, fade and all. */
   transform: translateY(calc(-100% - 2rem));
 }
 
 /* Behind the bar, the page's own colour fading to clear just below it, so
    whatever scrolls under the links fades out rather than clashing. */
-.site-header:not(.home)::before {
+.site-header::before {
   content: '';
   position: absolute;
   inset: 0 0 -2rem;
@@ -2582,7 +2717,7 @@ main.productions {
 /* Wide screens: the section links share the space between the logo and the
    contact icon equally, each centred in its share. */
 @media (min-width: 761px) {
-  .site-header:not(.home) nav {
+  header.site-header nav {
     display: grid;
     flex: 1;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2590,8 +2725,27 @@ main.productions {
     gap: 1rem;
   }
 
-  .site-header:not(.home) .logo {
+  header.site-header .logo {
     margin-right: 0;
+  }
+
+  /* Each link on one line. */
+  header.site-header nav a {
+    white-space: nowrap;
+  }
+}
+
+/* Narrower, where equal shares would be too tight for "The Moving
+   Storybook": the links take their own widths, evenly spaced. */
+@media (min-width: 761px) and (max-width: 1099px) {
+  header.site-header {
+    gap: 1.75rem;
+  }
+
+  header.site-header nav {
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-evenly;
+    gap: 0.75rem;
   }
 }
 
@@ -2609,15 +2763,11 @@ main.productions {
   margin-right: auto;
 }
 
-/* The hand, black dots on clear; drawn in white over the home video. */
-.site-header .logo img {
+/* The hand, in the bar's text colour (white over the video and the films). */
+.site-header .logo svg {
   display: block;
-  height: 2.6rem;
-}
-
-.site-header.home .logo img {
-  height: calc(var(--logo-size) * 1.7);
-  filter: invert(1);
+  width: 2.1rem;
+  height: 2.1rem;
 }
 
 .site-header .contact-link {
@@ -2669,15 +2819,15 @@ main.productions {
 
 /* Small screens: the links drop down below the bar from a Menu button. */
 @media (max-width: 760px) {
-  .site-header:not(.home) {
+  .site-header {
     gap: 1.25rem;
   }
 
-  .site-header:not(.home) .menu-toggle {
+  .site-header .menu-toggle {
     display: block;
   }
 
-  .site-header:not(.home) nav {
+  .site-header nav {
     position: absolute;
     top: 100%;
     left: 0;
@@ -2701,81 +2851,6 @@ main.productions {
     transform: none;
     transition-delay: 0s;
   }
-}
-
-/* On the home page the header becomes the centrepiece: a wide card in the
-   upper part of the screen with everything centred in one column. */
-.site-header.home {
-  top: 33.333%;
-  left: 50%;
-  right: auto;
-  flex-direction: column;
-  height: auto;
-  border-bottom: 0;
-  /* As the old frosted card was. */
-  opacity: 0.8;
-  align-items: center;
-  gap: 1.75rem;
-  width: min(36rem, calc(100% - 2rem));
-  padding: 2.75rem 3rem;
-  border-radius: 14px;
-  /* Puts the centre of the logo itself (not the whole card) on the `top` line;
-     the links hang below it. */
-  transform: translate(-50%, calc(-1px - 2.75rem - var(--logo-size) / 2));
-  /* Sits straight on the video: no panel or border, white text. */
-  border-color: transparent;
-  background-color: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  color: #fff;
-}
-
-.site-header.home .logo {
-  margin-right: 0;
-  font-size: var(--logo-size);
-}
-
-.site-header.home .menu-toggle {
-  display: none;
-}
-
-/* Arriving from the landing page: the logo fades in exactly where the landing
-   title was (screen centre), then the header rises to its place while the
-   links fade in. The rise waits for the page-switch transition (0.6s) to end,
-   since that holds the logo where it was captured. */
-.site-header.home.intro {
-  animation: intro-rise 1.6s cubic-bezier(0.4, 0, 0.2, 1) 0.8s backwards;
-}
-
-@keyframes intro-rise {
-  from {
-    top: 50%;
-  }
-}
-
-.site-header.home.intro .logo {
-  animation: intro-fade-in 1.5s ease backwards;
-}
-
-.site-header.home.intro nav {
-  animation: intro-fade-in 1.8s ease 1s backwards;
-}
-
-.site-header.home nav {
-  flex-direction: column;
-  align-items: center;
-  gap: 1.1rem;
-  font-size: 0.85rem;
-  color: #fff;
-}
-
-.site-header.home nav a:hover,
-.site-header.home nav a.active {
-  color: #fff;
-}
-
-.site-header.home .contact-link {
-  display: none;
 }
 
 /* Page changes from header links run as view transitions: the card and each

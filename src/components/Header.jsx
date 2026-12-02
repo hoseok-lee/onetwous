@@ -1,15 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { sections } from '../sections.js'
-import logo from '../assets/company/hand.png'
+import HandIcon from './HandIcon.jsx'
 
 function Header() {
   const [scrolled, setScrolled] = useState(false)
   const [tucked, setTucked] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
-  const isHome = location.pathname === '/home'
-  const isIntro = isHome && location.state?.fromLanding
 
   // The bar tucks away while scrolling down and comes back on the way up.
   useEffect(() => {
@@ -41,14 +39,12 @@ function Header() {
         scrolled && 'scrolled',
         tucked && !menuOpen && 'tucked',
         menuOpen && 'menu-open',
-        isHome && 'home',
-        isIntro && 'intro',
       ]
         .filter(Boolean)
         .join(' ')}
     >
-      <Link className="logo" to="/home" viewTransition>
-        <img src={logo} alt="OneTwoUs" />
+      <Link className="logo" to="/" aria-label="OneTwoUs, home" viewTransition>
+        <HandIcon />
       </Link>
       {/* Small screens: the links fold behind this button. */}
       <button
