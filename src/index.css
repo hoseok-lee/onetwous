@@ -1061,6 +1061,11 @@ main.not-found p {
   flex-basis: 34rem;
 }
 
+/* Without a caption, a polaroid keeps its deeper bottom edge. */
+.paper-photo:not(.wide):not(:has(figcaption)) {
+  padding-bottom: 2rem;
+}
+
 .paper-photo-slot {
   display: grid;
   place-content: center;
@@ -1089,6 +1094,17 @@ main.not-found p {
   border-style: solid;
   border-width: 0.8rem 0 0.8rem 1.35rem;
   border-color: transparent transparent transparent var(--pencil-soft);
+}
+
+/* Three to a row is too tight on a phone: two, then one below. */
+@media (max-width: 600px) {
+  .paper-photos:has(> :nth-child(3)) {
+    flex-wrap: wrap;
+  }
+
+  .paper-photos:has(> :nth-child(3)) .paper-photo {
+    flex-basis: 42%;
+  }
 }
 
 /* A row whose photos are all still to come takes no room. */
@@ -1776,6 +1792,36 @@ main.productions {
   margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
 }
 
+/* The poster beside the trailer. */
+.film-poster {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.film-trailer {
+  margin: 0;
+}
+
+.film-trailer video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border: 1px solid #2a2a2a;
+}
+
+.film-trailer figcaption {
+  margin-top: 0.8rem;
+  color: var(--film-muted);
+  font-size: 0.66rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
 /* A space for a poster, clip or still, until they're in. */
 .film-slot {
   display: grid;
@@ -2037,6 +2083,7 @@ main.productions {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .film-media .film-poster,
   .film-media .film-slot.poster {
     width: min(60%, 16rem);
     margin: 0 auto;
@@ -3235,4 +3282,77 @@ main.home {
   to {
     clip-path: inset(0 0 0 0);
   }
+}
+
+/* An image that opens full size when clicked. */
+.zoom-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+/* On a polaroid, the whole print (white border included) opens it. */
+.paper-photo .zoom-trigger::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.zoom-dialog {
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: clamp(1rem, 4vw, 3rem);
+  border: 0;
+  background: none;
+  cursor: zoom-out;
+}
+
+.zoom-dialog[open] {
+  display: grid;
+  place-items: center;
+  animation: zoom-in 0.25s ease both;
+}
+
+.zoom-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.94);
+}
+
+.zoom-dialog img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - 2 * clamp(1rem, 4vw, 3rem));
+  object-fit: contain;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+
+.zoom-close {
+  position: fixed;
+  top: 0.75rem;
+  right: 1rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+/* The page stays put behind an enlarged photo. */
+:root:has(.zoom-dialog[open]) {
+  overflow: hidden;
 }

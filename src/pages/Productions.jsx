@@ -1,7 +1,11 @@
 import { useEffect, useRef } from 'react'
+import ZoomImage from '../components/ZoomImage.jsx'
 import SiteFooter from '../components/SiteFooter.jsx'
 import PageFonts from '../components/PageFonts.jsx'
 import poster from '../assets/productions/poster.jpg'
+import filmPoster from '../assets/productions/world-is-flat-poster.jpg'
+import trailer from '../assets/productions/world-is-flat-trailer.mp4'
+import trailerStill from '../assets/productions/world-is-flat-trailer.jpg'
 import { prefersReducedMotion, useFreeScrollOnPaper, useParallax } from '../scrollStory.js'
 import { BEYOND_US_RELEASE, daysUntil } from '../site.js'
 
@@ -129,8 +133,21 @@ function Productions() {
           </h2>
           <p className="film-presents">A OneTwoUs Film</p>
           <p className="film-date">Coming Spring 2027</p>
-          {/* The poster, a preview, stills, and the synopsis and credits
-              come in here as they're ready. */}
+
+          <div className="film-media">
+            <ZoomImage
+              className="film-poster"
+              src={filmPoster}
+              alt="The World Is Flat film poster: seven dancers sit on stools in a field under a stormy sky"
+              loading="lazy"
+            />
+            <figure className="film-trailer">
+              <video src={trailer} poster={trailerStill} controls playsInline preload="none" aria-label="The World Is Flat, trailer" />
+              <figcaption>Official Trailer</figcaption>
+            </figure>
+          </div>
+          {/* Stills, and the synopsis and credits, come in here as they're
+              ready. */}
         </section>
 
         <section className="film-recent" aria-labelledby="beyond-us">

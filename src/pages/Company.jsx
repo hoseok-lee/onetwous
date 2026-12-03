@@ -2,6 +2,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import SiteFooter from '../components/SiteFooter.jsx'
 import PageFonts from '../components/PageFonts.jsx'
 import { ComingSoon, PaperSheet, Photo } from '../components/Paper.jsx'
+import firstTeamStage from '../assets/company/first-team/1.jpg'
+import firstTeamGroup from '../assets/company/first-team/2.jpg'
+import firstTeamDance from '../assets/company/first-team/3.jpg'
 import {
   prefersReducedMotion,
   useFreeScrollOnPaper,
@@ -274,8 +277,9 @@ function Company() {
             The First Team
           </h2>
           <div className="paper-photos">
-            <Photo tilt="-3deg" caption="2023" />
-            <Photo tilt="2.5deg" caption="2023" />
+            <Photo src={firstTeamStage} tilt="-3deg" label="The first team on stage at Legacy, 2023" />
+            <Photo src={firstTeamGroup} tilt="1.5deg" label="The first team together at Legacy, 2023" />
+            <Photo src={firstTeamDance} tilt="-2deg" label="The first team dancing in front of the OneTwoUs title, 2023" />
           </div>
           <p>
             In <span className="paper-circled">2023</span>, a group of wonderful individuals and friends, who had

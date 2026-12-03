@@ -1,9 +1,11 @@
 import { tornOutline } from '../scrollStory.js'
+import ZoomImage from './ZoomImage.jsx'
 
 // A photo (or a clip) taped to the paper. Without a src it isn't shown, so
 // a photo or clip still to come leaves no empty box; give it one (an
 // imported image, or a video with video) and it appears. fallback, if
-// given, shows in its place until then.
+// given, shows in its place until then. A photo opens full size when
+// clicked.
 export function Photo({ src, tilt, label = 'Team photo', caption, wide = false, video = false, fallback = null }) {
   if (!src) return fallback
   return (
@@ -12,7 +14,7 @@ export function Photo({ src, tilt, label = 'Team photo', caption, wide = false, 
       {video ? (
         <video className="paper-photo-media video" src={src} controls playsInline preload="metadata" aria-label={label} />
       ) : (
-        <img className="paper-photo-media" src={src} alt={label} />
+        <ZoomImage className="paper-photo-media" src={src} alt={label} />
       )}
       {caption && <figcaption>{caption}</figcaption>}
     </figure>
