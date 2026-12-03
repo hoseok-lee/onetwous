@@ -55,7 +55,4 @@ for (const path of Object.keys(pages)) {
   mkdirSync(file.slice(0, file.lastIndexOf('/')), { recursive: true })
   writeFileSync(file, withMeta(path))
 }
-// The home page's old address.
-mkdirSync('dist/home', { recursive: true })
-writeFileSync('dist/home/index.html', withMeta('/'))
 writeFileSync('dist/404.html', template)

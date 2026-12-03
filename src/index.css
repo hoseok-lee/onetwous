@@ -2791,7 +2791,99 @@ main.home {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  animation: home-rise 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;
+}
+
+/* Each part rises in, one after another, unhurried. */
+.home-content > * {
+  animation: home-rise 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(0.2s + var(--order, 0) * 0.22s);
+}
+
+.home-content > :nth-child(2) { --order: 1; }
+.home-content > :nth-child(3) { --order: 2; }
+.home-content > :nth-child(4) { --order: 3; }
+.home-content > :nth-child(5) { --order: 4; }
+.home-content > :nth-child(6) { --order: 5; }
+
+/* From the landing the hand, the name and the line glide over (below), so
+   they don't rise; the rest waits until they have nearly settled. */
+.home.from-landing .home-hand,
+.home.from-landing .home-wordmark,
+.home.from-landing .home-line {
+  animation: none;
+}
+
+.home.from-landing .home-content > * {
+  animation-delay: calc(0.6s + var(--order, 0) * 0.25s);
+}
+
+/* The hand and the name are the same on the landing and the home page, so
+   the change between them moves each from one place to the other. */
+.welcome-enter .home-hand,
+.home .home-hand {
+  view-transition-name: hero-hand;
+}
+
+.welcome-wordmark,
+.home-wordmark img {
+  view-transition-name: hero-wordmark;
+}
+
+.welcome-enter .home-line,
+.home .home-line {
+  view-transition-name: hero-line;
+}
+
+::view-transition-group(hero-hand),
+::view-transition-group(hero-wordmark),
+::view-transition-group(hero-line) {
+  animation-duration: 1.1s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.25, 1);
+}
+
+/* The video carries on underneath: shown live, with no fade. */
+.home-video {
+  view-transition-name: hero-video;
+}
+
+::view-transition-old(hero-video) {
+  display: none;
+}
+
+::view-transition-new(hero-video) {
+  animation: none;
+}
+
+/* To or from a page without it, it fades as usual. */
+::view-transition-old(hero-video):only-child {
+  display: block;
+  animation: vt-fade-out 0.6s both;
+}
+
+::view-transition-new(hero-video):only-child {
+  animation: vt-fade-in 0.6s both;
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Coming from the landing, where there is no menu bar, the bar comes in
+   last, once the name is in place. */
+::view-transition-new(site-header):only-child,
+::view-transition-new(site-logo):only-child,
+::view-transition-new(site-nav):only-child,
+::view-transition-new(site-contact):only-child {
+  animation-delay: 0.6s;
+  animation-duration: 0.7s;
 }
 
 @keyframes home-rise {
@@ -3282,6 +3374,68 @@ main.home {
   to {
     clip-path: inset(0 0 0 0);
   }
+}
+
+/* The landing: the hand and the name over the video, and the whole screen
+   a way in to the home page. */
+main.welcome {
+  min-height: 100svh;
+}
+
+.welcome-enter {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.25rem;
+  color: #fff;
+  text-align: center;
+  text-decoration: none;
+  cursor: default;
+  animation: home-rise 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
+}
+
+.welcome-enter:focus-visible {
+  outline: none;
+}
+
+.welcome-enter:focus-visible .welcome-wordmark {
+  outline: 1px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 0.75rem;
+}
+
+.welcome-enter .home-hand {
+  width: clamp(6.5rem, 17vh, 10rem);
+  margin-bottom: 1rem;
+  transition: transform 0.6s ease;
+}
+
+.welcome-wordmark {
+  width: min(40rem, 86vw);
+  height: auto;
+}
+
+/* The line comes in slowly once the name is up. */
+.welcome-enter .home-line {
+  animation: welcome-line 1.6s ease 1.1s both;
+}
+
+@keyframes welcome-line {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+.welcome-enter.ready {
+  cursor: pointer;
+}
+
+.welcome-enter.ready:hover .home-hand {
+  transform: translateY(-0.3rem);
 }
 
 /* An image that opens full size when clicked. */

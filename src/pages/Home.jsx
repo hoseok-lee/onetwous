@@ -1,29 +1,16 @@
-import { Link } from 'react-router'
-import homeBackground from '../assets/home_background.mp4'
-import homePoster from '../assets/home_poster.jpg'
+import { Link, useLocation } from 'react-router'
 import wordmark from '../assets/home/wordmark.png'
 import hand from '../assets/company/hand.png'
 import { BEYOND_US_RELEASE, REGISTER_HREF, daysUntil } from '../site.js'
-import { prefersReducedMotion } from '../scrollStory.js'
 
-// The home page: dance highlights playing behind the menu bar, with the name,
-// a line, what's coming up and the way in. (With reduced motion the video
-// holds on its first frame.)
+// The home page: dance highlights playing behind the menu bar (the video is
+// in App.jsx), with the name, a line, what's coming up and the way in.
 function Home() {
-  const motion = !prefersReducedMotion()
+  // Arriving from the landing, the hand, the name and the line are already on screen
+  // (they glide over from there), so only the rest fades in.
+  const fromLanding = useLocation().state?.fromLanding
   return (
-    <main className="home">
-      <video
-        className="home-video"
-        src={homeBackground}
-        poster={homePoster}
-        autoPlay={motion}
-        muted
-        loop
-        playsInline
-        preload={motion ? 'auto' : 'none'}
-        aria-hidden="true"
-      />
+    <main className={fromLanding ? 'home from-landing' : 'home'}>
       <div className="home-content">
         {/* The hand, fingers crossed: the original drawing, in white. */}
         <img className="home-hand" src={hand} alt="" />

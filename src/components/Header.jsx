@@ -43,7 +43,7 @@ function Header() {
         .filter(Boolean)
         .join(' ')}
     >
-      <Link className="logo" to="/" aria-label="OneTwoUs, home" viewTransition>
+      <Link className="logo" to="/home" aria-label="OneTwoUs, home" viewTransition>
         <HandIcon />
       </Link>
       {/* Small screens: the links fold behind this button. */}

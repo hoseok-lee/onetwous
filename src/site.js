@@ -44,6 +44,11 @@ export const pages = {
     description:
       'OneTwoUs: a dance company, a moving storybook, dance films and exhibitions. Based in Toronto, Canada.',
   },
+  '/home': {
+    title: 'Home · OneTwoUs',
+    description:
+      'OneTwoUs: a dance company, a moving storybook, dance films and exhibitions. Based in Toronto, Canada.',
+  },
   '/company': {
     title: 'The Company · OneTwoUs',
     description:
