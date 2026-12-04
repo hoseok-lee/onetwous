@@ -440,8 +440,13 @@ function Company() {
             encouragement.
           </p>
           <p>
-            To <mark>Kim</mark> and <mark>Pauline</mark>, for bringing constant reassurance and reminders of the
-            importance of the work, and for keeping friendship afloat.
+            To <mark>Kim</mark>, <mark>Pauline</mark>, <mark>Krizz</mark>, and <mark>Vincent</mark> for bringing
+            constant reassurance, feedback, and reminders of the importance of the work, and for keeping friendship
+            afloat behind the scenes.
+          </p>
+          <p>
+            To <mark>Addi</mark>, the world&rsquo;s greatest Uhaul truck driver, a great support I am forever
+            grateful for.
           </p>
           <p>
             To my mentors and directors back in 2023, <mark>Safa</mark>, <mark>Joseph</mark> and{' '}
@@ -456,7 +461,6 @@ function Company() {
             And to every member of this roster, a cherished group of individuals I am fortunate enough to call my
             friends. Thank you endlessly for joining me on this journey.
           </p>
-
 
           <FullCredit />
 

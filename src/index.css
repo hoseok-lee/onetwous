@@ -220,6 +220,11 @@ main.company {
   scroll-snap-type: none;
 }
 
+/* Nor while changing page (see viewTransitions.js). */
+:root.changing-page {
+  scroll-snap-type: none !important;
+}
+
 /* Turning to the paper takes the same push as any other stop; from there
    the sheet scrolls freely to the end of the page. */
 .company-paper {
@@ -980,20 +985,12 @@ main.not-found p {
 }
 
 /* The sheet: a shade lighter and warmer than the page, aged a little at
-   the corners, with a soft crease where it was folded in half. */
+   the corners. */
 .paper-letter-sheet {
   position: absolute;
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(
-      to bottom,
-      transparent calc(50% - 6px),
-      rgba(120, 90, 60, 0.07) calc(50% - 1px),
-      rgba(255, 255, 255, 0.9) 50%,
-      rgba(120, 90, 60, 0.04) calc(50% + 2px),
-      transparent calc(50% + 10px)
-    ),
     radial-gradient(ellipse at 0% 0%, rgba(214, 180, 140, 0.16), transparent 45%),
     radial-gradient(ellipse at 100% 100%, rgba(214, 180, 140, 0.14), transparent 50%),
     #fffcf6;
@@ -1177,6 +1174,8 @@ main.not-found p {
 
 .storybook .company-hero {
   overflow: visible;
+  /* Clipped at the sides only (see main.storybook .company-first). */
+  overflow-x: clip;
 }
 
 .storybook .company-hero-inner {
@@ -1355,7 +1354,9 @@ main.not-found p {
     radial-gradient(ellipse 60% 25% at 50% 104%, rgba(60, 60, 60, 0.05), transparent 70%);
 }
 
-:root:has(main.storybook) body {
+/* On the page itself, not the body: Safari, changing page, could show the
+   body's background alone for a frame (a blank flash). */
+:root:has(main.storybook) {
   background: var(--sketch-grain), var(--bg);
 }
 
@@ -1385,11 +1386,13 @@ main.not-found p {
   margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
 }
 
-/* The artwork, grown as it lands, reaches past the sides of the screen and
-   below the footer; clipped, so the page doesn't widen or run on past the
-   footer to fit it. (Clip, not hidden: the first screen stays sticky.) */
-main.storybook {
-  overflow: clip;
+/* The artwork, grown as it lands, and the boxes laid out to its size reach
+   past the sides of the screen; clipped there, so the page doesn't widen to
+   fit them. (Only these, at the sides only: the page itself and the
+   artwork's way down it are left alone.) */
+main.storybook .company-first,
+main.storybook .company-journey {
+  overflow-x: clip;
 }
 
 /* The first screen's composition: the title and the artwork, laid out in
@@ -1490,6 +1493,14 @@ main.storybook {
   margin: 0.35em auto 0;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 20' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%232e2b2b' stroke-linecap='round'%3E%3Cpath d='M4 12 C60 7 150 6 236 9' stroke-width='1.6' opacity='.8'/%3E%3Cpath d='M18 16 C90 12 170 12 226 13' stroke-width='1.1' opacity='.5'/%3E%3Cpath d='M40 4l-8 14M58 4l-8 14M76 4l-8 14M94 4l-8 14M112 4l-8 14M130 4l-8 14M148 4l-8 14M166 4l-8 14M184 4l-8 14' stroke-width='.8' opacity='.35'/%3E%3C/g%3E%3C/svg%3E")
     center / 100% 100% no-repeat;
+}
+
+/* Side by side, or one above the other where there isn't room. */
+.storybook-credits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem clamp(2rem, 6vw, 4.5rem);
 }
 
 .storybook-credit {
@@ -2383,10 +2394,6 @@ main.productions {
     radial-gradient(circle at 34% 72%, rgba(255, 255, 255, 0.35) 0 0.6px, transparent 1.1px),
     radial-gradient(circle at 47% 38%, rgba(255, 244, 214, 0.6) 0 1px, transparent 1.6px),
     radial-gradient(circle at 92% 88%, rgba(255, 255, 255, 0.3) 0 0.6px, transparent 1.1px);
-}
-
-:root:has(main.exhibition) body {
-  background: var(--bg);
 }
 
 /* What shows behind everything: the night sky, darker overhead, a little
@@ -3316,6 +3323,12 @@ main.home {
   transform: translateY(calc(-100% - 2rem));
 }
 
+/* On a page change it's put straight back, with no slide. */
+.site-header.instant,
+.site-header.instant * {
+  transition: none !important;
+}
+
 /* Behind the bar, the page's own colour fading to clear just below it, so
    whatever scrolls under the links fades out rather than clashing. */
 .site-header::before {
@@ -3501,6 +3514,21 @@ main.home {
 .productions-intro,
 .contact-intro {
   view-transition-name: page-intro;
+}
+
+/* The bar stays on top through a page change. (Left to itself, a layer
+   only the new page has, like the home page's video, would go over it, and
+   the bar would vanish under the video and pop back at the end.) A landing
+   goes over the bar. */
+::view-transition-group(site-header),
+::view-transition-group(site-logo),
+::view-transition-group(site-nav),
+::view-transition-group(site-contact) {
+  z-index: 1;
+}
+
+::view-transition-group(page-intro) {
+  z-index: 2;
 }
 
 ::view-transition-group(*) {
