@@ -103,20 +103,12 @@ function MovingStorybook() {
           </div>
         </div>
         <h2>Chapter 1 coming Spring 2027.</h2>
-        <div className="storybook-credits">
-          <p className="storybook-credit">
-            Directed and curated by
-            <span>
-              <b>Neil Lordson</b>
-            </span>
-          </p>
-          <p className="storybook-credit">
-            Facilitated and curated by
-            <span>
-              <b>Nathan Parian</b>
-            </span>
-          </p>
-        </div>
+        <p className="storybook-credit">
+          Facilitated and curated by
+          <span>
+            <b>Neil Lordson</b> and <b>Nathan Parian</b>
+          </span>
+        </p>
       </section>
 
       <PaperSheet

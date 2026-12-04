@@ -1495,14 +1495,6 @@ main.storybook {
     center / 100% 100% no-repeat;
 }
 
-/* Side by side, or one above the other where there isn't room. */
-.storybook-credits {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.25rem clamp(2rem, 6vw, 4.5rem);
-}
-
 .storybook-credit {
   display: flex;
   flex-direction: column;
