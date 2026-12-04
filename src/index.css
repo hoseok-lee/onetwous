@@ -3698,8 +3698,11 @@ main.welcome > * {
   transform: translateZ(0);
 }
 
-/* The flight plays over the flicker, and is gone when it cuts to it. */
-.welcome.step-dream .welcome-flight {
+/* The flight plays over the flicker, and is gone when it cuts to it. The
+   flicker stays hidden until then, so the flight's softened edges on a tall
+   screen show the glow behind them, not the dark stars. */
+.welcome.step-dream .welcome-flight,
+.welcome.step-flight .welcome-video:not(.welcome-flight) {
   visibility: hidden;
 }
 
@@ -3708,6 +3711,29 @@ main.welcome > * {
 @media (max-aspect-ratio: 4 / 5) {
   .welcome-video {
     object-fit: contain;
+    /* Its top and bottom edges melt into the glow around it. */
+    -webkit-mask-image: linear-gradient(transparent calc(50% - 28vw), #000 calc(50% - 17vw), #000 calc(50% + 17vw), transparent calc(50% + 28vw));
+    mask-image: linear-gradient(transparent calc(50% - 28vw), #000 calc(50% - 17vw), #000 calc(50% + 17vw), transparent calc(50% + 28vw));
+  }
+}
+
+/* The glow filling the screen behind the frame on tall screens (drawn by
+   the landing from the video that's showing). */
+.welcome-glow {
+  display: none;
+}
+
+@media (max-aspect-ratio: 4 / 5) {
+  .welcome-glow {
+    display: block;
+    position: relative;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--poster) center / cover;
+    filter: blur(28px) brightness(0.9);
+    transform: scale(1.15);
+    pointer-events: none;
   }
 }
 

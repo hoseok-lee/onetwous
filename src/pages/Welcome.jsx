@@ -34,6 +34,7 @@ function Welcome() {
   const navigate = useNavigate()
   const flightRef = useRef(null)
   const flickerRef = useRef(null)
+  const glowRef = useRef(null)
   const still = prefersReducedMotion()
   // With reduced motion nothing plays: the dream is there, written.
   const [step, setStep] = useState(still ? 'dream' : 'flight')
@@ -57,6 +58,38 @@ function Welcome() {
     const timer = setTimeout(toDream, STALL_LIMIT)
     return () => clearTimeout(timer)
   }, [still, toDream])
+
+  // On a tall phone screen the whole (wide) frame shows across the middle,
+  // and the space above and below is filled with the same film, enlarged
+  // and blurred: drawn from whichever video is showing into a tiny canvas,
+  // which the browser stretches soft. Cheap, and always in step.
+  useEffect(() => {
+    const tall = window.matchMedia('(max-aspect-ratio: 4 / 5)')
+    const canvas = glowRef.current
+    const context = canvas.getContext('2d')
+    let frame = 0
+    const draw = () => {
+      frame = requestAnimationFrame(draw)
+      const flight = flightRef.current
+      const video = getComputedStyle(flight).visibility === 'hidden' ? flickerRef.current : flight
+      if (video.readyState < 2) return
+      try {
+        context.drawImage(video, 0, 0, canvas.width, canvas.height)
+      } catch {
+        // Nothing to draw yet; the poster behind it shows.
+      }
+    }
+    const update = () => {
+      cancelAnimationFrame(frame)
+      if (tall.matches) draw()
+    }
+    update()
+    tall.addEventListener('change', update)
+    return () => {
+      cancelAnimationFrame(frame)
+      tall.removeEventListener('change', update)
+    }
+  }, [])
 
   const enter = useCallback(() => {
     if (step !== 'dream' || !written) return
@@ -84,6 +117,14 @@ function Welcome() {
       onClick={enter}
       aria-label="OneTwoUs. Click or press Enter to continue."
     >
+      <canvas
+        ref={glowRef}
+        className="welcome-glow"
+        width="32"
+        height="18"
+        style={{ '--poster': `url(${still ? flickerFirst : paperPlaneFirst})` }}
+        aria-hidden="true"
+      />
       <video
         ref={flickerRef}
         className="welcome-video"
