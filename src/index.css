@@ -10,8 +10,6 @@
      Cormorant Garamond is a classical text face to read alongside it. */
   --font-display: 'Cinzel', 'Times New Roman', serif;
   --font-serif: 'Cormorant Garamond', 'Times New Roman', serif;
-  /* Shared by the landing title and the home-page logo so they line up. */
-  --logo-size: 3rem;
 
   font-family: var(--font);
   font-size: 1.125rem;
@@ -68,196 +66,6 @@ button {
   cursor: pointer;
 }
 
-/* ---- Landing sequence -------------------------------------------------
-   Layers, bottom to top: the dark screen with the dream text and "Us on
-   three", the cream page, and the sheet of paper with the first line. */
-.landing {
-  --ink: #1d1814;
-  --paper-back: #e7dece;
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  background: var(--ink);
-  color: var(--bg);
-  cursor: pointer;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.landing > * {
-  grid-area: 1 / 1;
-}
-
-/* The page and the sheet look like one surface until the sheet lifts off. */
-.landing-page {
-  position: absolute;
-  inset: 0;
-  background: var(--bg);
-}
-
-.paper {
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  padding: 0 1.5rem;
-  background: var(--bg);
-  color: var(--text);
-  text-align: center;
-}
-
-.paper h1 {
-  margin: 0;
-  font-size: var(--logo-size);
-  line-height: 1.15;
-  letter-spacing: normal;
-}
-
-/* Largest 3:2 sheet that fits the screen. */
-.landing-card {
-  position: relative;
-  width: min(100vw, 150svh);
-  aspect-ratio: 3 / 2;
-  /* The page behind shows through, so the two fade out as one surface. */
-  background: none;
-}
-
-.landing-card h1 {
-  animation: landing-fade-in 1.4s ease 0.2s backwards;
-}
-
-/* On the first click, the sheet and the page fade away into the dark screen
-   underneath. */
-.landing-page,
-.landing-card {
-  transition: opacity 0.8s ease, visibility 0s linear 0.8s;
-}
-
-.landing:not(.step-intro) .landing-page,
-.landing:not(.step-intro) .landing-card {
-  opacity: 0;
-  visibility: hidden;
-}
-
-.plane-stage {
-  position: absolute;
-  inset: 0;
-  perspective: 1800px;
-  pointer-events: none;
-}
-
-.plane-rig,
-.plane-fold,
-.plane-piece {
-  position: absolute;
-  transform-style: preserve-3d;
-}
-
-.plane-fold,
-.plane-piece,
-.plane-face {
-  inset: 0;
-}
-
-.plane-face {
-  position: absolute;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-}
-
-/* The underside is a shade darker, with the ink showing through. */
-.plane-face.back {
-  transform: rotateY(180deg);
-  background: var(--paper-back);
-}
-
-.plane-face.back > * {
-  transform: scaleX(-1);
-  opacity: 0.08;
-}
-
-/* Dotted crease lines, faded in by script just before each fold. */
-.plane-face > .creases {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  stroke: var(--muted);
-  opacity: 1;
-}
-
-/* Written out one letter at a time once the page has faded. */
-.landing-dream {
-  max-width: min(32ch, calc(100vw - 3rem));
-  margin: 0;
-  font-size: clamp(1.25rem, 2.6vw, 2rem);
-  line-height: 1.55;
-  text-align: center;
-  transition: opacity 0.7s ease;
-}
-
-.landing-dream .word {
-  display: inline-block;
-  white-space: nowrap;
-  margin: 0 0.14em;
-}
-
-.landing-dream .ink {
-  display: inline-block;
-  opacity: 0;
-}
-
-.landing-dream.writing .ink {
-  animation: landing-ink var(--letter-duration) ease-out calc(0.6s + var(--i) * var(--letter-delay)) forwards;
-}
-
-/* Clicking before the writing is done fills in the rest quickly. */
-.landing-dream.written .ink {
-  animation: none;
-  opacity: 1;
-  transition: opacity 0.35s ease, filter 0.35s ease, transform 0.35s ease;
-}
-
-@keyframes landing-ink {
-  from {
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateY(0.18em);
-  }
-  to {
-    opacity: 1;
-    filter: none;
-    transform: none;
-  }
-}
-
-/* Same size and spot as the home-page logo, which it turns into. */
-.landing-three {
-  margin: 0;
-  font-size: var(--logo-size);
-  line-height: 1;
-  letter-spacing: normal;
-  text-align: center;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.9s ease 0.5s, visibility 0s linear 0.5s;
-}
-
-.landing.step-three .landing-dream {
-  opacity: 0;
-}
-
-.landing.step-three .landing-three {
-  opacity: 1;
-  visibility: visible;
-  view-transition-name: site-logo;
-}
-
 @keyframes landing-fade-in {
   from {
     opacity: 0;
@@ -265,112 +73,81 @@ button {
 }
 
 /* ---- The Company ------------------------------------------------------
-   Its own short landing, laid over the page: the hand logo, then a line,
-   then the overlay fades away to the page underneath. */
+   Its own landing, laid over the page: the giant hand on its sheet, then,
+   small, "us on three." where the logo was. A click fades it away to the
+   page underneath. */
 .company-intro {
-  --peach: #fff3eb; /* the page colour: the hand is clear around its dots */
   position: fixed;
   inset: 0;
   z-index: 20;
   display: grid;
   place-items: center;
-  background: var(--peach);
-  color: var(--text);
+  /* The sheet's own colour at its edges, so it runs on seamlessly. */
+  background: #fff3eb;
+  color: #1d1814;
+  cursor: default;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  outline: none;
   transition: opacity 0.9s ease;
 }
 
-/* Positioned so they stack in source order: the video's filter would
-   otherwise lift it above the line. */
-.company-intro > * {
+.company-intro.ready {
+  cursor: pointer;
+}
+
+/* The whole sheet, as large as fits the screen. */
+.company-intro-sheet {
   position: relative;
-  grid-area: 1 / 1;
+  width: min(100vw, calc(100svh * 1545 / 2000));
+  aspect-ratio: 1545 / 2000;
 }
 
 .company-intro-hand {
-  width: min(44vmin, 300px);
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: default;
-  animation: landing-fade-in 1.4s ease 0.2s backwards;
-  transition: opacity 0.7s ease;
-}
-
-.company-intro.step-hand .company-intro-hand.over {
-  cursor: pointer;
-}
-
-/* Once the hand has faded, clicks pass through it to the screen behind. */
-.company-intro:not(.step-hand) .company-intro-hand {
-  pointer-events: none;
-}
-
-.company-intro-hand img {
   display: block;
   width: 100%;
-  filter: blur(0);
-  transition: filter 1.4s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: filter;
-}
-
-/* A soft blur while the pointer is on the hand, to show it's the way in. */
-.company-intro.step-hand .company-intro-hand.over img,
-.company-intro.step-hand .company-intro-hand:focus-visible img {
-  filter: blur(1.6px);
-}
-
-.company-intro-hand:focus-visible {
-  outline: none;
-}
-
-/* Fades in behind the line, dimmed like the home-page video. */
-.company-intro-video {
-  width: 100%;
   height: 100%;
-  object-fit: cover;
-  background: #000;
-  filter: brightness(0.4);
-  opacity: 0;
-  transition: opacity 1.2s ease;
-  pointer-events: none;
+  animation: company-intro-hand 1.6s ease 0.1s both;
 }
 
-.company-intro:not(.step-hand) .company-intro-video {
-  opacity: 1;
+@keyframes company-intro-hand {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+  }
 }
 
-.company-intro-line {
-  max-width: min(22ch, calc(100vw - 3rem));
+/* On a wide screen, larger: the sheet's empty foot runs off the bottom. */
+@media (min-aspect-ratio: 1 / 1) {
+  .company-intro {
+    place-items: start center;
+  }
+
+  .company-intro-sheet {
+    width: calc(120svh * 1545 / 2000);
+  }
+}
+
+/* Where the logo was. */
+.company-intro-words {
+  position: absolute;
+  left: 72%;
+  top: 65.5%;
   margin: 0;
+  transform: translate(-50%, -50%);
   font-family: var(--font-serif);
-  font-size: clamp(1.75rem, 3.8vw, 2.9rem);
-  line-height: 1.35;
-  text-align: center;
-  opacity: 0;
-  transition: opacity 0.9s ease;
-  /* Lies over the hand, so it mustn't catch the hand's clicks. */
-  pointer-events: none;
+  font-size: clamp(1.1rem, 2.6svh, 1.6rem);
+  font-style: italic;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  animation: company-intro-words 1.2s ease 1.4s both;
 }
 
-.company-intro:not(.step-hand) .company-intro-hand {
-  opacity: 0;
-}
-
-/* Light text over the clips, which can be clicked anywhere. */
-.company-intro:not(.step-hand) {
-  color: #fff;
-  cursor: pointer;
-}
-
-.company-intro.step-line .company-intro-line {
-  opacity: 1;
-  transition-delay: 0.45s;
-}
-
-.company-intro.step-leaving .company-intro-line {
-  opacity: 1;
+@keyframes company-intro-words {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
 }
 
 .company-intro.step-leaving {
@@ -853,10 +630,13 @@ main.not-found {
 }
 
 .not-found-hand {
-  width: 4.5rem;
-  height: 4.5rem;
+  display: block;
+  width: 5.5rem;
+  height: 5.5rem;
   margin-bottom: 2rem;
-  color: var(--text);
+  background: var(--text);
+  -webkit-mask: var(--hand) center / contain no-repeat;
+  mask: var(--hand) center / contain no-repeat;
 }
 
 main.not-found h1 {
@@ -1122,7 +902,23 @@ main.not-found p {
 
 .paper-photo-media.video {
   aspect-ratio: 16 / 9;
+  /* The whole frame, never cropped. */
+  object-fit: contain;
+  border: 0;
   background: #000;
+}
+
+/* The whole photo, at its own shape. */
+.paper-photo.natural .paper-photo-media {
+  aspect-ratio: auto;
+}
+
+.paper-photo.natural {
+  flex-basis: 22rem;
+}
+
+.paper-photo.small {
+  flex-basis: 15rem;
 }
 
 .paper-photo.wide .paper-photo-media {
@@ -1160,6 +956,176 @@ main.not-found p {
   padding: 0.35rem 0 0.5rem;
   text-align: center;
   font-size: 1.25rem;
+}
+
+/* ---- A handwritten letter laid on the page ---- */
+.paper-letter {
+  position: relative;
+  margin: 3.5rem -0.75rem 4rem;
+  padding: 2.5rem 2.25rem 2.25rem;
+  transform: rotate(var(--tilt));
+}
+
+/* Plenty of room between one letter and the next (and for a polaroid
+   taped over the next one's top edge). */
+.paper-letter + .paper-letter {
+  margin-top: 7rem;
+}
+
+.paper-letter-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* The sheet: a shade lighter and warmer than the page, aged a little at
+   the corners, with a soft crease where it was folded in half. */
+.paper-letter-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      to bottom,
+      transparent calc(50% - 6px),
+      rgba(120, 90, 60, 0.07) calc(50% - 1px),
+      rgba(255, 255, 255, 0.9) 50%,
+      rgba(120, 90, 60, 0.04) calc(50% + 2px),
+      transparent calc(50% + 10px)
+    ),
+    radial-gradient(ellipse at 0% 0%, rgba(214, 180, 140, 0.16), transparent 45%),
+    radial-gradient(ellipse at 100% 100%, rgba(214, 180, 140, 0.14), transparent 50%),
+    #fffcf6;
+  box-shadow:
+    0 1px 2px rgba(70, 45, 20, 0.12),
+    0 12px 26px -10px rgba(70, 45, 20, 0.22);
+}
+
+.paper-letter > .paper-name:first-of-type {
+  margin-top: 0;
+}
+
+.paper-letter > p:last-child {
+  margin-bottom: 0;
+}
+
+/* A polaroid at the top of a letter: taped over its top corner, with the
+   letter's lines running around it. */
+.paper-letter-sheet + .paper-photos {
+  float: right;
+  display: block;
+  width: min(14rem, 42%);
+  margin: -4.25rem -1.25rem 1rem 1.75rem;
+}
+
+.paper-letter-sheet + .paper-photos .paper-photo {
+  width: 100%;
+}
+
+/* The polaroid's floor shouldn't push the sign-off down. */
+.paper-letter {
+  display: flow-root;
+}
+
+@media (max-width: 600px) {
+  .paper-letter {
+    margin-inline: -0.5rem;
+    padding: 2rem 1.35rem 1.75rem;
+  }
+
+  /* Too narrow to write around: the polaroid sits over the top corner on
+     its own, and the letter starts below it. */
+  .paper-letter-sheet + .paper-photos {
+    float: none;
+    width: min(13rem, 70%);
+    margin: -3.5rem 0 1.5rem -0.5rem;
+  }
+}
+
+/* A name written on the white strip under a polaroid. */
+.paper-name-caption {
+  font-family: 'Caveat Brush', 'Caveat', cursive;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+/* ---- Full Credit: set like a film's end credits ---- */
+.paper-credits {
+  margin-top: 4rem;
+  text-align: center;
+}
+
+.paper-credits .paper-title {
+  margin-inline: auto;
+}
+
+.credits-heading {
+  margin: 2.75rem 0 1.1rem;
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--pencil-soft, inherit);
+}
+
+.credits-roster {
+  columns: 2;
+  column-gap: 2.5rem;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  font-size: 1.2rem;
+  line-height: 1.75;
+}
+
+.credits-roster li {
+  break-inside: avoid;
+}
+
+.credits-roles {
+  display: grid;
+  gap: 1.2rem;
+  margin: 0 auto;
+}
+
+.credits-roles + .credits-roles {
+  margin-top: 2.75rem;
+}
+
+.credits-roles dt {
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pencil-soft, inherit);
+}
+
+.credits-roles dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+
+.paper-page .credits-note {
+  margin: 0 0 0.4rem;
+  font-size: 1.1rem;
+}
+
+.paper-page .credits-note:first-of-type {
+  margin-top: 2.75rem;
+}
+
+.credits-note strong {
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .credits-roster {
+    columns: 1;
+  }
 }
 
 .paper-tape {
@@ -1200,15 +1166,10 @@ main.not-found p {
 }
 
 /* ---- The Moving Storybook ----------------------------------------------
-   Built on The Company's page (main.company), with its own logo: a pencil
-   sketch, on a clear background, so it needs no blending. */
-.storybook .company-wordmark {
-  mix-blend-mode: normal;
-}
+   Built on The Company's page (main.company), with its own artwork. */
 
-/* The first screen: the logo, centred in the screen below the header. Edge
-   to edge on a phone; on a wider screen, as large as fits the screen's
-   height with room around it, and no wider than 960px. */
+/* The first screen: the artwork (portrait), centred in the screen below
+   the header, as tall as fits with room around it. */
 .storybook .company-hero,
 .storybook .company-first {
   place-items: start center;
@@ -1224,9 +1185,105 @@ main.not-found p {
 }
 
 .storybook .company-wordmark {
-  --logo-width: min(100%, calc((100svh - 9rem) * 1100 / 740), 960px);
+  --logo-width: min(92%, calc((100svh - 8rem) / var(--c-ratio)), var(--c-max));
   width: var(--logo-width);
-  margin: max(4rem, calc((100svh + 4rem - var(--logo-width) * 740 / 1100) / 2)) 0 0;
+  margin: max(4.5rem, calc((100svh + 3rem - var(--logo-width) * var(--c-ratio)) / 2)) 0 0;
+}
+
+/* ---- The Moving Storybook's intro: blank pages turning ----------------
+   The screen is a page, bound down its left edge. Each page is a chain of
+   hinged strips (see PageFlipIntro.jsx), turned frame by frame. */
+.flip-intro {
+  --flip-paper: #fbf8f1;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  transition: opacity 0.5s ease;
+}
+
+.flip-intro.leaving {
+  opacity: 0;
+}
+
+.flip-page {
+  position: absolute;
+  inset: 0;
+  /* Seen from a little above the top of the screen, so a page lifting off
+     shows its curved top edge. */
+  perspective: max(160vw, 150svh);
+  perspective-origin: 50% -35%;
+  transform-style: preserve-3d;
+}
+
+/* The shadow a turning page casts on the one below. */
+.flip-cast {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.flip-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100vw / var(--strips));
+  height: 100%;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+}
+
+.flip-strip .flip-strip {
+  left: 100%;
+}
+
+/* Paper, laid across the strips so its grain runs on unbroken; a hair
+   wider than the strip, so no seam shows between them. */
+.flip-face {
+  position: absolute;
+  inset: 0 -2px 0 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background:
+    var(--sketch-grain),
+    radial-gradient(ellipse 80% 70% at 55% 45%, transparent 55%, rgba(150, 120, 80, 0.07)),
+    var(--flip-paper);
+  background-size:
+    240px 240px,
+    100vw 100%,
+    auto;
+  background-position: calc(var(--i) * -100vw / var(--strips)) 0;
+}
+
+.flip-back {
+  transform: rotateY(180deg);
+  background-position: calc((var(--i) + 1) * 100vw / var(--strips)) 0;
+}
+
+.flip-shade {
+  position: absolute;
+  inset: 0;
+}
+
+/* The binding: a soft shade down the left edge, gone with the last page. */
+.flip-gutter {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 10;
+  width: max(2.5rem, 5vw);
+  background: linear-gradient(to right, rgba(60, 45, 30, 0.16), rgba(60, 45, 30, 0.05) 45%, transparent);
+  pointer-events: none;
+  animation: flip-gutter 0.9s ease 2.4s both;
+}
+
+@keyframes flip-gutter {
+  to {
+    opacity: 0;
+  }
 }
 
 /* ---- One OneTwoUs across the pages ----------------------------------------
@@ -1253,13 +1310,11 @@ main.not-found p {
   --ftop: 0.016456;
 }
 
-/* The Productions poster (11.png), matched against the clean lettering
-   of 7.png (its ink lines cross the lettering, so its edges can't simply
-   be read off). */
+/* The Productions logo (cut out of "productions type.png"). */
 .aligned-wordmark.productions {
-  --fw: 0.38155;
-  --cx: 0.49142;
-  --ftop: 0.20162;
+  --fw: 0.96307;
+  --cx: 0.5;
+  --ftop: 0.017045;
 }
 
 .aligned-wordmark .company-hero,
@@ -1330,77 +1385,85 @@ main.not-found p {
   margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
 }
 
-/* The logo, and the slot it lands in, reach past the sides of a narrow
-   screen; clipped, so the page doesn't widen to fit them. */
+/* The artwork, grown as it lands, reaches past the sides of the screen and
+   below the footer; clipped, so the page doesn't widen or run on past the
+   footer to fit it. (Clip, not hidden: the first screen stays sticky.) */
 main.storybook {
-  overflow-x: clip;
+  overflow: clip;
 }
 
-/* The logo, in two layers (sketch, then lettering) stacked exactly, so the
-   sketch can fade on its own. */
+/* The first screen's composition: the title and the artwork, laid out in
+   one box. Everything is a fraction of the box's width (tops, of its
+   height), so the closing section's slot can be worked out from the same
+   numbers. On a phone (or any tall screen) the title sits under the book;
+   on a wider screen, beside the artwork, to its left. */
+main.storybook {
+  /* Height over width. */
+  --c-ratio: 1.636;
+  --c-max: 440px;
+  --a-left: 0;
+  --a-top: 0;
+  --a-width: 1;
+  --t-left: 0.2;
+  --t-top: 0.9108;
+  --t-width: 0.6;
+}
+
+@media (min-width: 700px) and (min-aspect-ratio: 1/1) {
+  main.storybook {
+    --c-ratio: 0.754;
+    --c-max: 1100px;
+    --a-left: 0.48;
+    --a-width: 0.52;
+    --t-left: 0;
+    /* Its middle a little above the box's. */
+    --t-top: 0.3855;
+    --t-width: 0.4;
+  }
+}
+
 .storybook-logo {
   position: relative;
-  aspect-ratio: 1100 / 740;
+  aspect-ratio: 1 / var(--c-ratio);
 }
 
 .storybook-logo > img {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  left: calc(var(--a-left) * 100%);
+  top: calc(var(--a-top) * 100%);
+  width: calc(var(--a-width) * 100%);
 }
 
-
-/* The Chapter 1 artwork, taped in: in the closing section (where it's laid
-   out, with the slot the whole logo lands in, placed and sized so the
-   letterings line up), and carried in the moving logo, placed the other way
-   round. Everything in it is sized in proportion, so the two match. */
-.storybook-cover {
-  aspect-ratio: 1100 / 771;
-  box-shadow:
-    0 0.2% 0.4% rgba(30, 30, 30, 0.16),
-    0 2% 5% rgba(30, 30, 30, 0.12);
+.storybook-logo > .storybook-title {
+  left: calc(var(--t-left) * 100%);
+  top: calc(var(--t-top) * 100%);
+  width: calc(var(--t-width) * 100%);
 }
 
-.storybook-cover img {
+/* The title, back on its own in the closing section; and the slot, the
+   whole first-screen box lined up on it, where the moving box lands. (The
+   title's height is 0.2433 of its width.) */
+.storybook-title-place {
+  position: relative;
+  width: min(78vw, 460px);
+  mix-blend-mode: multiply;
+}
+
+.storybook-title-place > img {
   display: block;
   width: 100%;
-  height: 100%;
 }
 
-.storybook-cover-place {
-  position: relative;
-  width: min(62vw, 500px);
-}
-
-.storybook-logo .storybook-cover {
+.storybook-title-slot {
   position: absolute;
-  top: -18.8%;
-  left: 21.71%;
-  width: 57.26%;
-  opacity: 0;
-}
-
-.storybook-cover-place .storybook-cover-slot {
-  position: absolute;
-  top: 31.51%;
-  left: -37.91%;
-  width: 174.65%;
-  height: auto;
-  max-width: none;
+  top: calc(-100% * var(--t-top) * var(--c-ratio) / var(--t-width) / 0.2433);
+  left: calc(-100% * var(--t-left) / var(--t-width));
+  width: calc(100% / var(--t-width));
+  aspect-ratio: 1 / var(--c-ratio);
   visibility: hidden;
   pointer-events: none;
 }
 
-.storybook-cover .paper-tape {
-  --tilt: -1.5deg;
-  top: -3%;
-  width: 22%;
-  height: 7%;
-  z-index: 1;
-  background: color-mix(in srgb, var(--sketch-blue) 60%, transparent);
-}
-
-/* Chunky, like the logo's lettering, with its blue offset shadow. */
 .storybook .company-journey h2,
 .storybook .paper-title {
   font-family: var(--font-chunky);
@@ -1555,10 +1618,6 @@ main.storybook {
 }
 
 @media (max-width: 720px) {
-  .storybook-cover-place {
-    width: min(84vw, 340px);
-  }
-
   .storybook .paper-photo-slot {
     font-size: 0.8rem;
   }
@@ -1595,8 +1654,8 @@ main.storybook {
   --line: #262626;
 }
 
-/* The first screen: the poster, placed (see "aligned-wordmark") so its
-   OneTwoUs lettering matches the other pages'. */
+/* The first screen: the logo, placed (see "aligned-wordmark") so its
+   OneTwoUs lettering matches the other pages', on blank paper for now. */
 .productions .company-hero,
 .productions .company-first {
   place-items: start center;
@@ -1613,21 +1672,71 @@ main.storybook {
   padding: 0;
 }
 
-.productions .company-wordmark {
-  /* Its top fades into the page (whatever part of it is under the menu). */
-  --hidden-top: calc(var(--ftop) * var(--img-w) - var(--script-top));
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent var(--hidden-top),
-    rgba(0, 0, 0, 0.25) calc(var(--hidden-top) + 3.5rem),
-    #000 calc(var(--hidden-top) + 11rem)
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent var(--hidden-top),
-    rgba(0, 0, 0, 0.25) calc(var(--hidden-top) + 3.5rem),
-    #000 calc(var(--hidden-top) + 11rem)
-  );
+/* ---- Productions' landing: the reel, and the logo in white -------------- */
+.productions-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  cursor: default;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+.productions-intro.ready {
+  cursor: pointer;
+}
+
+.productions-intro-film {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  transition: opacity 1.1s ease;
+}
+
+.productions-intro-film video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.85;
+}
+
+/* A soft dark pool behind the logo, so it holds over the brighter shots. */
+.productions-intro-film::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 55% 45% at 50% 50%, rgba(0, 0, 0, 0.45), transparent 75%);
+}
+
+.productions-intro-logo {
+  position: relative;
+  width: min(72vw, 620px);
+  /* The black logo, turned white. */
+  filter: invert(1) drop-shadow(0 2px 14px rgba(0, 0, 0, 0.35));
+  animation: productions-intro-logo 1.6s ease 0.4s both;
+}
+
+@keyframes productions-intro-logo {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+
+/* Leaving: the film fades to the page underneath; the logo moves into its
+   place there (the transform is set from the script) and turns to ink. */
+.productions-intro.step-leaving .productions-intro-film {
+  opacity: 0;
+}
+
+.productions-intro.step-leaving .productions-intro-logo {
+  filter: invert(0) drop-shadow(0 2px 14px rgba(0, 0, 0, 0));
+  transition:
+    transform 1.4s cubic-bezier(0.65, 0, 0.25, 1),
+    filter 1.1s ease;
 }
 
 /* Zoomed to line up its lettering, the poster reaches past the sides of a
@@ -1650,6 +1759,18 @@ main.productions {
 
 .productions .company-blurb .productions-long {
   max-width: 44ch;
+}
+
+/* The opening lines, under the logo on the first screen. */
+.productions .company-hero-inner .company-lead {
+  max-width: min(44ch, 100%);
+  font-family: var(--font);
+  font-size: clamp(1.05rem, 1.7vw, 1.3rem);
+  line-height: 1.75;
+}
+
+.productions .company-hero-inner {
+  padding: 0 1.5rem;
 }
 
 /* Dance + Story + Film, with the pluses in red pencil. */
@@ -1820,6 +1941,110 @@ main.productions {
   font-size: 0.66rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
+}
+
+/* The World Is Flat's credits, set like a film's end credits: role in
+   small spaced capitals, names under it, each Instagram handle under its
+   name in grey. The cast in two columns, the crew in a grid. */
+.film-credits {
+  width: min(56rem, 100%);
+  margin: clamp(3.5rem, 7vw, 5rem) auto 0;
+}
+
+.film-credits ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.film-credit-role {
+  margin: 0 0 0.7rem;
+  color: var(--ink-red);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.film-credits li {
+  margin: 0 0 0.7rem;
+  line-height: 1.45;
+}
+
+.film-credit-name {
+  font-size: clamp(0.95rem, 1.4vw, 1.05rem);
+  letter-spacing: 0.02em;
+}
+
+.film-credit-name,
+.film-credit-handle {
+  display: block;
+}
+
+.film-credit-handle {
+  width: fit-content;
+  margin: 0.05rem auto 0;
+  color: var(--film-muted);
+  font-size: 0.78em;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.film-credit-handle:hover,
+.film-credit-handle:focus-visible {
+  color: var(--film-text);
+}
+
+.film-credits-cast {
+  margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+.film-credits-cast ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.4rem 1.5rem;
+  margin: 0 auto;
+}
+
+.film-credits-crew {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: clamp(1.75rem, 3.5vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem);
+  margin: 0;
+}
+
+.film-credits-crew dd {
+  margin: 0;
+}
+
+/* Beyond Us's credits: Neil's thanks, typed up as a note. */
+.film-note {
+  width: min(36rem, 100%);
+  margin: clamp(3.5rem, 7vw, 5rem) auto 0;
+  color: var(--film-text);
+  font-family: var(--font-script);
+  font-size: clamp(0.95rem, 1.4vw, 1.02rem);
+  line-height: 1.75;
+  text-align: left;
+}
+
+.film-note .film-heading {
+  text-align: center;
+}
+
+.film-note p {
+  margin: 0 0 1.1rem;
+}
+
+/* Signed in red pencil. */
+.film-note .film-note-signoff {
+  width: fit-content;
+  margin: 1.25rem 0 0 auto;
+  color: var(--ink-red);
+  font-family: 'Caveat', cursive;
+  font-size: 2em;
+  transform: rotate(-4deg);
 }
 
 /* A space for a poster, clip or still, until they're in. */
@@ -2060,7 +2285,7 @@ main.productions {
 }
 
 .script-motif {
-  margin-top: 5rem;
+  margin-top: 0;
 }
 
 .script-motif .script-heading {
@@ -2462,6 +2687,8 @@ main.productions {
 
 .contact-scratch ins {
   position: absolute;
+  /* Pen on the whiteout, whatever colour the words around it. */
+  color: #1b1b1f;
   top: 50%;
   left: 50%;
   font-family: 'Caveat', 'Bradley Hand', cursive;
@@ -2510,15 +2737,102 @@ main.productions {
   line-height: 1.2;
 }
 
+.contact-sub-aside {
+  font-size: 0.72em;
+  white-space: nowrap;
+}
+
+/* ---- Who We Are's landing: the reel, and the words in white ------------- */
+.contact-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  cursor: default;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+.contact-intro.ready {
+  cursor: pointer;
+}
+
+.contact-intro-film {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  transition: opacity 1.1s ease;
+}
+
+.contact-intro-film video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.8;
+}
+
+/* A soft dark pool behind the words. */
+.contact-intro-film::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 45% at 50% 50%, rgba(0, 0, 0, 0.45), transparent 75%);
+}
+
+/* Laid out like the page's first screen, so the words have only a little
+   way to go. */
+.contact-intro-words {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  height: 100%;
+  padding: 0 1.5rem;
+  color: #fff;
+  text-align: center;
+}
+
+.contact-intro .contact-title {
+  animation: contact-intro-in 1.2s ease 0.2s both;
+}
+
+.contact-intro .contact-sub {
+  color: rgba(255, 255, 255, 0.82);
+}
+
 /* Written in, left to right, in the same pen once "I am" is done. */
-.contact-page .company-first .contact-sub {
+.contact-intro .contact-sub:not(.written) {
   clip-path: inset(-20% 100% -20% -5%);
   animation: pen-write 1.5s cubic-bezier(0.35, 0, 0.55, 1) 3.15s forwards;
 }
 
-.contact-page .company-first .contact-sub.written {
-  clip-path: none;
-  animation: none;
+@keyframes contact-intro-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Leaving: the reel fades to the page; the words move to their places on
+   it (the transforms are set from the script) and turn to ink. */
+.contact-intro.step-leaving .contact-intro-film {
+  opacity: 0;
+}
+
+.contact-intro.step-leaving .contact-title,
+.contact-intro.step-leaving .contact-sub {
+  transition:
+    transform 1.4s cubic-bezier(0.65, 0, 0.25, 1),
+    color 1.1s ease;
+}
+
+.contact-intro.step-leaving .contact-title {
+  color: var(--text);
+}
+
+.contact-intro.step-leaving .contact-sub {
+  color: var(--muted);
 }
 
 .contact-page .company-blurb {
@@ -2618,16 +2932,84 @@ main.productions {
   text-wrap: balance;
 }
 
+/* Neil's photo, with the name tag stuck over its lower corner. As tall as
+   fits the closing screen. */
+.contact-meet-card {
+  position: relative;
+  width: min(17rem, 56vw, calc((100svh - 15rem) / 1.5));
+  margin: 0.5rem 0 3rem;
+}
+
 .contact-photo {
-  display: grid;
-  place-items: center;
-  width: min(15rem, 52vw);
-  aspect-ratio: 3 / 4;
-  background: #e7e7e4;
-  color: var(--muted);
-  font-size: 0.68rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    0 14px 30px rgba(0, 0, 0, 0.12);
+}
+
+.contact-page .company-journey .contact-meet-card .name-tag {
+  position: absolute;
+  right: -34%;
+  bottom: -2rem;
+  width: min(14rem, 54vw);
+  margin: 0;
+  padding-bottom: 0.7rem;
+  border-radius: 11px;
+  transform: rotate(-5deg);
+}
+
+.contact-meet-card .name-tag-head {
+  padding: 0.75rem 0.75rem 0.55rem;
+}
+
+.contact-meet-card .name-tag-hello {
+  font-size: clamp(1.6rem, 5vw, 2rem);
+}
+
+.contact-meet-card .name-tag-my {
+  font-size: 0.85rem;
+}
+
+.contact-meet-card .name-tag-body {
+  margin: 0 0.55rem;
+  padding: 0.75rem 0.75rem 0.85rem;
+}
+
+.contact-meet-card .name-tag-name {
+  font-size: clamp(2.6rem, 8vw, 3.2rem);
+}
+
+.contact-meet-card .name-tag-role {
+  font-size: 1rem;
+}
+
+/* On a phone, a smaller sticker, so the photo still shows. */
+@media (max-width: 600px) {
+  .contact-page .company-journey .contact-meet-card .name-tag {
+    right: -22%;
+    bottom: -1.5rem;
+    width: min(11rem, 46vw);
+  }
+
+  .contact-meet-card .name-tag-hello {
+    font-size: 1.4rem;
+  }
+
+  .contact-meet-card .name-tag-my {
+    font-size: 0.72rem;
+  }
+
+  .contact-meet-card .name-tag-name {
+    font-size: 2.3rem;
+  }
+
+  .contact-meet-card .name-tag-role {
+    font-size: 0.85rem;
+  }
 }
 
 /* The sheet below: plain white, a rounded top and a soft shadow. */
@@ -2639,16 +3021,80 @@ main.productions {
 
 .contact-sheet-inner {
   box-sizing: border-box;
-  width: min(36rem, 100%);
+  width: min(40rem, 100%);
   margin: 0 auto;
   padding: 5rem 1.5rem 4rem;
+  font-family: var(--font);
+}
+
+/* Section headings on the sheet: small, spaced capitals. */
+.contact-heading {
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+.contact-bio {
+  margin: 0;
+  font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+  font-weight: 300;
+  line-height: 1.8;
 }
 
 .contact-details {
   display: grid;
-  gap: 2.5rem;
-  margin: 0;
+  gap: 2rem;
+  margin: 3.5rem 0 0;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--line);
   font-family: var(--font);
+}
+
+/* The rest of the photos, in columns, each opening full size. */
+.contact-gallery {
+  box-sizing: border-box;
+  width: min(72rem, 100%);
+  margin: 0 auto;
+  padding: 1rem 1.5rem 5rem;
+}
+
+.contact-gallery .contact-heading {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.contact-gallery ul {
+  columns: 3;
+  column-gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-gallery li {
+  margin: 0 0 1rem;
+  break-inside: avoid;
+}
+
+.contact-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 720px) {
+  .contact-gallery ul {
+    columns: 2;
+    column-gap: 0.6rem;
+  }
+
+  .contact-gallery li {
+    margin-bottom: 0.6rem;
+  }
 }
 
 .contact-details dt {
@@ -2667,6 +3113,7 @@ main.productions {
 
 .contact-details a {
   color: inherit;
+  overflow-wrap: anywhere;
   text-underline-offset: 0.25em;
 }
 
@@ -2677,80 +3124,6 @@ main.productions {
 
 .contact-sheet .company-footer {
   font-family: var(--font);
-}
-
-/* Debug scrubber for the fold (?debug). */
-.fold-debugger {
-  position: fixed;
-  left: 50%;
-  bottom: 1rem;
-  z-index: 100;
-  width: min(44rem, calc(100vw - 2rem));
-  box-sizing: border-box;
-  padding: 0.75rem 0.9rem;
-  border-radius: 10px;
-  background: rgb(20 17 14 / 0.88);
-  color: #eee6d8;
-  font: 0.75rem/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
-  transform: translateX(-50%);
-  cursor: default;
-  user-select: none;
-}
-
-.fold-debugger button,
-.fold-debugger select {
-  padding: 0.25em 0.7em;
-  border: 1px solid rgb(238 230 216 / 0.35);
-  border-radius: 6px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-}
-
-.fold-debugger button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.fold-debugger-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.fold-debugger-row label {
-  margin-left: auto;
-}
-
-.fold-debugger-track {
-  position: relative;
-  height: 1.4rem;
-  margin: 0.6rem 0 0.2rem;
-}
-
-.fold-debugger .fold-debugger-phase {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  padding: 0 0.3em;
-  overflow: hidden;
-  border-radius: 3px;
-  background: rgb(238 230 216 / 0.08);
-  font-size: 0.62rem;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.fold-debugger input[type='range'] {
-  width: 100%;
-  margin: 0;
-  accent-color: #c98a5e;
-}
-
-.fold-debugger-readout {
-  justify-content: space-between;
-  opacity: 0.75;
 }
 
 /* Fills the window behind everything, cropping the video to cover it. */
@@ -2802,48 +3175,28 @@ main.home {
 .home-content > :nth-child(2) { --order: 1; }
 .home-content > :nth-child(3) { --order: 2; }
 .home-content > :nth-child(4) { --order: 3; }
-.home-content > :nth-child(5) { --order: 4; }
-.home-content > :nth-child(6) { --order: 5; }
 
-/* From the landing the hand, the name and the line glide over (below), so
-   they don't rise; the rest waits until they have nearly settled. */
-.home.from-landing .home-hand,
-.home.from-landing .home-wordmark,
-.home.from-landing .home-line {
-  animation: none;
-}
-
-.home.from-landing .home-content > * {
-  animation-delay: calc(0.6s + var(--order, 0) * 0.25s);
-}
-
-/* The hand and the name are the same on the landing and the home page, so
-   the change between them moves each from one place to the other. */
-.welcome-enter .home-hand,
-.home .home-hand {
-  view-transition-name: hero-hand;
-}
-
-.welcome-wordmark,
-.home-wordmark img {
-  view-transition-name: hero-wordmark;
-}
-
-.welcome-enter .home-line,
-.home .home-line {
-  view-transition-name: hero-line;
-}
-
-::view-transition-group(hero-hand),
-::view-transition-group(hero-wordmark),
-::view-transition-group(hero-line) {
-  animation-duration: 1.1s;
-  animation-timing-function: cubic-bezier(0.65, 0, 0.25, 1);
-}
-
-/* The video carries on underneath: shown live, with no fade. */
+/* Coming back to the home page, the video carries on underneath: shown
+   live, with no fade. (Behind the landing it is hidden, and fades in with
+   the page.) */
 .home-video {
   view-transition-name: hero-video;
+}
+
+.home-video.hidden {
+  visibility: hidden;
+  view-transition-name: none;
+}
+
+/* From the landing, a slower, softer fade into the home page: the video
+   fades in as part of the page (not as a layer of its own, which would
+   cover the words rising in over it until the fade was done). */
+:root[data-transition='landing']::view-transition-group(root) {
+  animation-duration: 1.4s;
+}
+
+:root[data-transition='landing'] .home-video {
+  view-transition-name: none;
 }
 
 ::view-transition-old(hero-video) {
@@ -2877,7 +3230,7 @@ main.home {
 }
 
 /* Coming from the landing, where there is no menu bar, the bar comes in
-   last, once the name is in place. */
+   a moment after the page. */
 ::view-transition-new(site-header):only-child,
 ::view-transition-new(site-logo):only-child,
 ::view-transition-new(site-nav):only-child,
@@ -2920,92 +3273,8 @@ main.home {
   color: rgba(255, 255, 255, 0.9);
 }
 
-.home-dates {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.4rem 1.75rem;
-  margin: 2.5rem 0 0;
-  font-size: 0.7rem;
-  letter-spacing: 0.2em;
-  line-height: 1.6;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.75);
-}
-
-.home-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem 2rem;
-  margin-top: 2rem;
-}
-
-.home-button {
-  display: inline-block;
-  padding: 0.95em 2em;
-  border: 1px solid #fff;
-  background: #fff;
-  color: #000;
-  font-size: 0.72rem;
-  letter-spacing: 0.22em;
-  text-decoration: none;
-  text-transform: uppercase;
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-.home-button:hover,
-.home-button:focus-visible {
-  background: transparent;
-  color: #fff;
-}
-
-.home-link {
-  padding: 0.4em 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
-  color: #fff;
-  font-size: 0.72rem;
-  letter-spacing: 0.22em;
-  text-decoration: none;
-  text-transform: uppercase;
-  transition: border-color 0.3s ease;
-}
-
-.home-link:hover,
-.home-link:focus-visible {
-  border-color: #fff;
-}
-
-.home-premiere {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.8em;
-  margin-top: 2.25rem;
-  padding: 0.55em 1.1em;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 999px;
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 0.66rem;
-  letter-spacing: 0.2em;
-  text-decoration: none;
-  text-transform: uppercase;
-  transition: border-color 0.3s ease, color 0.3s ease;
-}
-
-.home-premiere span:first-child {
-  color: #e3141b;
-  font-weight: 600;
-}
-
-.home-premiere:hover,
-.home-premiere:focus-visible {
-  border-color: #fff;
-  color: #fff;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .home-content {
+  .home-content > * {
     animation: none;
   }
 }
@@ -3114,10 +3383,13 @@ main.home {
 }
 
 /* The hand, in the bar's text colour (white over the video and the films). */
-.site-header .logo svg {
+.site-header .logo-hand {
   display: block;
-  width: 2.1rem;
-  height: 2.1rem;
+  width: 2.3rem;
+  height: 2.3rem;
+  background: currentColor;
+  -webkit-mask: var(--hand) center / contain no-repeat;
+  mask: var(--hand) center / contain no-repeat;
 }
 
 .site-header .contact-link {
@@ -3222,6 +3494,15 @@ main.home {
   view-transition-name: site-contact;
 }
 
+/* A page's landing (The Company's, Productions', Who We Are's) is captured
+   on its own, so that coming to the page it fades in over everything,
+   the header's morph included, rather than the header showing over it. */
+.company-intro,
+.productions-intro,
+.contact-intro {
+  view-transition-name: page-intro;
+}
+
 ::view-transition-group(*) {
   animation-duration: 0.6s;
   animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -3240,7 +3521,6 @@ main.home {
   ::view-transition-new(*),
   .intro,
   .intro *,
-  .landing *,
   .company-intro,
   .company-intro *,
   .company-journey > * {
@@ -3376,68 +3656,6 @@ main.home {
   }
 }
 
-/* The landing: the hand and the name over the video, and the whole screen
-   a way in to the home page. */
-main.welcome {
-  min-height: 100svh;
-}
-
-.welcome-enter {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 0 1.25rem;
-  color: #fff;
-  text-align: center;
-  text-decoration: none;
-  cursor: default;
-  animation: home-rise 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
-}
-
-.welcome-enter:focus-visible {
-  outline: none;
-}
-
-.welcome-enter:focus-visible .welcome-wordmark {
-  outline: 1px solid rgba(255, 255, 255, 0.6);
-  outline-offset: 0.75rem;
-}
-
-.welcome-enter .home-hand {
-  width: clamp(6.5rem, 17vh, 10rem);
-  margin-bottom: 1rem;
-  transition: transform 0.6s ease;
-}
-
-.welcome-wordmark {
-  width: min(40rem, 86vw);
-  height: auto;
-}
-
-/* The line comes in slowly once the name is up. */
-.welcome-enter .home-line {
-  animation: welcome-line 1.6s ease 1.1s both;
-}
-
-@keyframes welcome-line {
-  from {
-    opacity: 0;
-    filter: blur(4px);
-  }
-}
-
-.welcome-enter.ready {
-  cursor: pointer;
-}
-
-.welcome-enter.ready:hover .home-hand {
-  transform: translateY(-0.3rem);
-}
-
 /* An image that opens full size when clicked. */
 .zoom-trigger {
   display: block;
@@ -3509,4 +3727,147 @@ main.welcome {
 /* The page stays put behind an enlarged photo. */
 :root:has(.zoom-dialog[open]) {
   overflow: hidden;
+}
+
+/* ---- The landing ------------------------------------------------------
+   The paper plane's flight with "To infinity and beyond"; then, over the
+   stars it ends on, the dream, written out. */
+main.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  cursor: default;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+main.welcome.written {
+  cursor: pointer;
+}
+
+main.welcome > * {
+  grid-area: 1 / 1;
+}
+
+.welcome-video {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* The words on a layer of their own, always above the videos. (Safari can
+   otherwise paint a looping video over them.) */
+.welcome-line,
+.welcome-dream {
+  position: relative;
+  z-index: 2;
+  transform: translateZ(0);
+}
+
+/* The flight plays over the flicker, and is gone when it cuts to it. */
+.welcome.step-dream .welcome-flight {
+  visibility: hidden;
+}
+
+/* On a tall phone screen, cropping to fill would lose the plane off the
+   sides: the whole frame shows instead, across the middle. */
+@media (max-aspect-ratio: 4 / 5) {
+  .welcome-video {
+    object-fit: contain;
+  }
+}
+
+.welcome-line {
+  align-self: start;
+  justify-self: center;
+  margin: 0;
+  padding: 0 1.5rem;
+  padding-top: clamp(4rem, 20svh, 12rem);
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 5.5vw, 4.25rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-shadow: 0 2px 24px rgba(0, 20, 50, 0.35);
+  animation: welcome-in 2s ease 0.4s both;
+  transition: opacity 0.9s ease, filter 0.9s ease;
+}
+
+@keyframes welcome-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+
+@media (max-aspect-ratio: 4 / 5) {
+  .welcome-line {
+    padding-top: 22svh;
+  }
+}
+
+.welcome.step-dream .welcome-line {
+  opacity: 0;
+  filter: blur(6px);
+}
+
+/* The dream sits in the middle of the stars, in the same hand as the
+   home page's line, written out one letter at a time. */
+.welcome-dream {
+  align-self: center;
+  justify-self: center;
+  max-width: min(32ch, calc(100vw - 3rem));
+  font-family: var(--font-serif);
+  font-size: clamp(1.2rem, 2.3vw, 1.75rem);
+  font-style: italic;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  margin: 0;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.welcome-dream .word {
+  display: inline-block;
+  white-space: nowrap;
+  margin: 0 0.14em;
+}
+
+.welcome-dream .ink {
+  display: inline-block;
+  opacity: 0;
+}
+
+.welcome.step-dream .welcome-dream .ink {
+  animation: welcome-ink var(--letter-duration) ease-out calc(0.5s + var(--i) * var(--letter-delay)) forwards;
+}
+
+.welcome.written .welcome-dream .ink {
+  animation: none;
+  opacity: 1;
+}
+
+@keyframes welcome-ink {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(0.18em);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
 }

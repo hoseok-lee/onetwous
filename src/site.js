@@ -12,6 +12,10 @@ export const EMAIL = 'neilyneilyneil@onetwous.co'
 // address, or null to leave it out until there is one.
 export const INSTAGRAM_URL = null
 
+// Neil's own links, on Who We Are. His Instagram is left out while null.
+export const PORTFOLIO_URL = 'https://neiltangcuangco.wixsite.com/my-site'
+export const NEIL_INSTAGRAM_URL = null
+
 // Cloudflare Web Analytics (visitor counts; no cookies, so no cookie
 // banner): the token from Cloudflare's dashboard (Analytics & Logs > Web
 // Analytics > Add a site), or null for none. The build adds its script.
@@ -27,10 +31,10 @@ export const REGISTER_HREF = `mailto:${EMAIL}?${new URLSearchParams({
   .toString()
   .replace(/\+/g, '%20')}`
 
-// Beyond Us, the prologue film series: its release (local midnight). The
-// home page and Productions say "premieres December 10" until then, and
-// "out now" from that day.
-export const BEYOND_US_RELEASE = new Date(2026, 11, 10)
+// Beyond Us, the prologue film series: its release (local midnight).
+// Productions says "premieres December 8, 2026" until then, and "out now"
+// from that day.
+export const BEYOND_US_RELEASE = new Date(2026, 11, 8)
 
 // Whole days until a date (0 on the day itself, negative after it).
 export function daysUntil(date, now = new Date()) {
@@ -52,7 +56,7 @@ export const pages = {
   '/company': {
     title: 'The Company · OneTwoUs',
     description:
-      'A dedicated dance company in Toronto, artistically directed by Neil Lordson. Applications open December 2026; in-person auditions Sunday, January 24, 2027.',
+      'A dedicated dance company in Toronto, artistically directed by Neil Lordson. Applications open December 18, 2026; in-person auditions Sunday, January 31, 2027.',
   },
   '/moving-storybook': {
     title: 'The Moving Storybook · OneTwoUs',
@@ -85,3 +89,8 @@ const notFound = {
 export function pageMeta(pathname) {
   return pages[pathname.replace(/\/+$/, '') || '/'] ?? notFound
 }
+
+// DEBUG: while the intros are being worked on, The Company's,
+// Productions' and Who We Are's play on every visit, not once a session. Set back to false
+// before launch.
+export const INTROS_EVERY_TIME = false

@@ -140,6 +140,12 @@ export function useLogoGlide({ logoRef, slotRef, lastStopRef, sectionRef, onProg
         return t * t * (3 - 2 * t)
       }
       const build = () => {
+        // A new scroll-linked animation only takes hold from the next frame,
+        // so until it does, the logo holds the look the old one gave it (or
+        // it would flash up, full size, for a frame each time the page
+        // changes height, as when lazy images load).
+        const held = animation && getComputedStyle(logo)
+        const look = held && { transform: held.transform, filter: held.filter, opacity: held.opacity }
         animation?.cancel()
         logo.style.transform = logo.style.filter = logo.style.opacity = ''
         const height = window.innerHeight
@@ -175,6 +181,13 @@ export function useLogoGlide({ logoRef, slotRef, lastStopRef, sectionRef, onProg
           ],
           { timeline: new window.ScrollTimeline({ source: scroller, axis: 'block' }), fill: 'both', easing: 'linear' },
         )
+        if (look) {
+          Object.assign(logo.style, look)
+          const current = animation
+          current.ready.then(() => {
+            if (animation === current) logo.style.transform = logo.style.filter = logo.style.opacity = ''
+          })
+        }
         onProgress?.(progress())
       }
       let frame = 0

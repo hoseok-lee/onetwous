@@ -1,13 +1,15 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import ZoomImage from '../components/ZoomImage.jsx'
 import SiteFooter from '../components/SiteFooter.jsx'
 import PageFonts from '../components/PageFonts.jsx'
-import poster from '../assets/productions/poster.jpg'
+import logoImage from '../assets/productions/logo.png'
+import landingVideo from '../assets/productions/landing.mp4'
+import landingStill from '../assets/productions/landing.jpg'
 import filmPoster from '../assets/productions/world-is-flat-poster.jpg'
 import trailer from '../assets/productions/world-is-flat-trailer.mp4'
 import trailerStill from '../assets/productions/world-is-flat-trailer.jpg'
 import { prefersReducedMotion, useFreeScrollOnPaper, useParallax } from '../scrollStory.js'
-import { BEYOND_US_RELEASE, daysUntil } from '../site.js'
+import { BEYOND_US_RELEASE, INTROS_EVERY_TIME, daysUntil } from '../site.js'
 
 // Beyond Us's release: the date and how long to go, then "out now".
 function ReleaseLine() {
@@ -21,14 +23,198 @@ function ReleaseLine() {
   }
   return (
     <p className="film-release">
-      Premieres <strong>December 10, 2026</strong>
+      Premieres{' '}
+      <strong>
+        {BEYOND_US_RELEASE.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+      </strong>
       <span className="film-countdown">{days === 1 ? 'Tomorrow' : `In ${days} days`}</span>
     </p>
   )
 }
 
+// The first screen's lines, under the logo (as on The Company's page).
+function OpeningLines({ hidden = false }) {
+  return (
+    <div
+      className="company-hero-text"
+      aria-hidden={hidden || undefined}
+      style={hidden ? { visibility: 'hidden' } : undefined}
+      data-fade={hidden ? undefined : 'top'}
+    >
+      <p className="company-lead">
+        OneTwoUs Productions is on a mission to bring dance film to the forefront as a genre, celebrating the
+        boldness and beauty of dance and its artistry, while intertwining movement with emotionally resonant
+        storytelling and pushing the boundaries of what is possible.
+      </p>
+    </div>
+  )
+}
+
+// The World Is Flat's credits. Handles are Instagram's.
+const FLAT_CAST = [
+  ['Angela Je-won Son', 'aangelason'],
+  ['Bithanya Lemma', 'bithanyal'],
+  ['Brianna Elizabeth Tam', 'briannaetam'],
+  ['Jeffrey James Lapira', 'jeffreyjameslapira'],
+  ['Nathan Parian', 'mynameis_nathan'],
+  ['Sampada Shah', 'sampada_shahh'],
+  ['Tieyea Reid', 'uak.tyx8'],
+]
+const NEIL = ['Neil Lordson Tangcuangco']
+const FARIANNY = ['Farianny Gonzalez-Sanchez', 'fariannysnchz']
+const FLAT_CREW = [
+  ['Director & Choreographer', [NEIL]],
+  ['Producers', [['Brianna Elizabeth Tam', 'briannaetam'], ['Nathan Parian', 'mynameis_nathan'], NEIL]],
+  ['Assistant Director', [FARIANNY]],
+  ['Director of Photography', [NEIL]],
+  ['Cinematography by', [FARIANNY]],
+  ['Rehearsal Director / Dance Captain', [['Nathan Parian', 'mynameis_nathan']]],
+  ['Lead Stylist', [['Carlo Macha', 'machacarlo']]],
+  ['Lead Hair & Makeup / Assistant Stylist', [['Macy Hatcher', 'macyhatcher']]],
+  ['1st AC', [['Addi San Juan', 'addi_sanjuan'], ['Chester Espino', 'cspno']]],
+  ['Gaffer', [FARIANNY]],
+  [
+    'Production Assistants',
+    [['Addi San Juan'], ['Chester Espino'], ['Emma Powell', 'empow1'], ['Macy Hatcher'], ['Matthew Soesito']],
+  ],
+  ['Photography & BTS', [['Matthew Soesito', 'sitosoe']]],
+  ['Edit & Colour', [NEIL]],
+  ['Music by', [['Leon Bridges & Sampha']]],
+]
+
+function Credit([name, handle]) {
+  return (
+    <li key={name}>
+      <span className="film-credit-name">{name}</span>
+      {handle && (
+        <a className="film-credit-handle" href={`https://www.instagram.com/${handle}/`} target="_blank" rel="noreferrer">
+          @{handle}
+        </a>
+      )}
+    </li>
+  )
+}
+
+// Set like a film's end credits: the cast first, then the crew, role over
+// names.
+function FlatCredits() {
+  return (
+    <section className="film-credits" aria-labelledby="flat-credits">
+      <h3 id="flat-credits" className="film-heading">
+        Credits
+      </h3>
+      <div className="film-credits-cast">
+        <p className="film-credit-role">Cast</p>
+        <ul>{FLAT_CAST.map(Credit)}</ul>
+      </div>
+      <dl className="film-credits-crew">
+        {FLAT_CREW.map(([role, people]) => (
+          <div key={role}>
+            <dt className="film-credit-role">{role}</dt>
+            <dd>
+              <ul>{people.map(Credit)}</ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+// Productions' own landing, laid over the page on the first visit of a
+// session: a reel of the films playing behind the logo, in white. Once the
+// logo is in, a click (or Enter) brings the page up: the film fades, and
+// the logo moves into its place on the page, turning to black ink as it goes.
+const INTRO_SEEN = 'onetwous:productions-intro-seen'
+// How long the logo takes to settle (ms); matches the CSS.
+const SETTLE = 1400
+
+function introSeen() {
+  if (INTROS_EVERY_TIME) return false
+  try {
+    return sessionStorage.getItem(INTRO_SEEN) === '1'
+  } catch {
+    return false
+  }
+}
+
+function ProductionsIntro({ targetRef, onDone }) {
+  const logoRef = useRef(null)
+  const still = prefersReducedMotion()
+  const [step, setStep] = useState('showing')
+  // Clicks do nothing until the logo has come in.
+  const [ready, setReady] = useState(still)
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(INTRO_SEEN, '1')
+    } catch {
+      // Private browsing: it simply shows again next time.
+    }
+  }, [])
+
+  // The page underneath stays put until the landing is gone.
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.style.overflow = 'hidden'
+    window.scrollTo(0, 0)
+    return () => {
+      root.style.overflow = ''
+    }
+  }, [])
+
+  const advance = useCallback(() => {
+    if (!ready || step !== 'showing') return
+    if (still) {
+      onDone()
+      return
+    }
+    // From where the logo is to where it sits on the page.
+    const logo = logoRef.current
+    const from = logo.getBoundingClientRect()
+    const to = targetRef.current.getBoundingClientRect()
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2)
+    const dy = to.top + to.height / 2 - (from.top + from.height / 2)
+    logo.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${(to.width / from.width).toFixed(4)})`
+    setStep('leaving')
+    setTimeout(onDone, SETTLE + 50)
+  }, [ready, step, still, onDone, targetRef])
+
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowRight') {
+        event.preventDefault()
+        advance()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [advance])
+
+  return (
+    <div
+      className={['productions-intro', `step-${step}`, ready && 'ready'].filter(Boolean).join(' ')}
+      onClick={advance}
+      role="button"
+      tabIndex={-1}
+      aria-label="OneTwoUs Productions. Click or press Enter to continue."
+    >
+      <div className="productions-intro-film" aria-hidden="true">
+        <video src={still ? undefined : landingVideo} poster={landingStill} autoPlay={!still} muted loop playsInline />
+      </div>
+      <img
+        ref={logoRef}
+        className="productions-intro-logo"
+        src={logoImage}
+        alt=""
+        onAnimationEnd={() => setReady(true)}
+      />
+    </div>
+  )
+}
+
 // The Productions page, in the look of its logo (11.png): black ink and red
-// pencil on white. The poster fills the first screen and stays behind,
+// pencil on white. The logo holds the first screen and stays behind,
 // blurred, while the lines scroll past. Then the lights go down for the films
 // (the page fades to black), and it ends on a page of a screenplay.
 function Productions() {
@@ -36,12 +222,14 @@ function Productions() {
   const logoRef = useRef(null)
   const darkRef = useRef(null)
   const paperRef = useRef(null)
+  const [intro, setIntro] = useState(() => !introSeen())
+  const endIntro = useCallback(() => setIntro(false), [])
   useParallax(pageRef)
   useFreeScrollOnPaper(paperRef)
 
-  // Once the page scrolls, the poster stays behind everything, blurred and
+  // Once the page scrolls, the logo stays behind everything, blurred and
   // dimmed. As the films come up, the lights go down: the page behind fades
-  // to black and the poster with it. The header turns light while it's over
+  // to black and the logo with it. The header turns light while it's over
   // the films.
   useEffect(() => {
     const root = document.documentElement
@@ -88,28 +276,33 @@ function Productions() {
   return (
     <main className="company productions aligned-wordmark" ref={pageRef}>
       <PageFonts path="/productions" />
+      {intro && <ProductionsIntro targetRef={logoRef} onDone={endIntro} />}
       <div className="company-snap-top" aria-hidden="true" />
-      {/* The poster alone on the first screen. It stays put (sticky) behind
-          the page; the copy underneath holds the first screen's place. */}
+      {/* The first screen: the logo, on blank paper for now, with the
+          opening lines under it. The logo stays put (sticky) while the lines
+          scroll away with the page, so each is laid out twice, invisibly in
+          the other's layer, to keep the two lined up. The logo's hidden
+          while the landing's own is on its way here. */}
       <section className="company-hero">
         <div className="company-hero-inner">
-          <img className="company-wordmark" ref={logoRef} src={poster} alt="OneTwoUs Productions" />
+          <img
+            className="company-wordmark"
+            ref={logoRef}
+            src={logoImage}
+            alt="OneTwoUs Productions"
+            style={intro ? { visibility: 'hidden' } : undefined}
+          />
+          <OpeningLines hidden />
         </div>
       </section>
       <section className="company-first">
         <div className="company-hero-inner">
-          <img className="company-wordmark" src={poster} alt="" style={{ visibility: 'hidden' }} />
+          <img className="company-wordmark" src={logoImage} alt="" style={{ visibility: 'hidden' }} />
+          <OpeningLines />
         </div>
       </section>
 
       <section className="company-blurb">
-        <div className="company-stop">
-          <p className="productions-long" data-speed="0.08" data-fade>
-            OneTwoUs Productions is on a mission to bring dance film to the forefront as a genre, celebrating the
-            boldness and beauty of dance and its artistry, while intertwining movement with emotionally resonant
-            storytelling and pushing the boundaries of what is possible.
-          </p>
-        </div>
         <div className="company-stop">
           <p className="company-motto productions-motto" data-speed="0.1" data-fade>
             Dance <span>+</span> Story <span>+</span> Film
@@ -146,8 +339,8 @@ function Productions() {
               <figcaption>Official Trailer</figcaption>
             </figure>
           </div>
-          {/* Stills, and the synopsis and credits, come in here as they're
-              ready. */}
+          <FlatCredits />
+          {/* Stills, and the synopsis, come in here as they're ready. */}
         </section>
 
         <section className="film-recent" aria-labelledby="beyond-us">
@@ -173,20 +366,12 @@ function Productions() {
               </li>
             ))}
           </ol>
-        </section>
-      </div>
 
-      {/* The end: a page of a screenplay, torn off along its perforation and
-          held with brass brads. */}
-      <section className="company-paper script" ref={paperRef} aria-labelledby="script-credits">
-        <div className="paper-sheet">
-          <span className="script-brad" aria-hidden="true" />
-          <span className="script-brad" aria-hidden="true" />
-          <span className="script-brad" aria-hidden="true" />
-          <div className="paper-page">
-            <h2 id="script-credits" className="script-heading">
+          {/* Neil's thanks to everyone who made it, typed up as a note. */}
+          <section className="film-note" aria-labelledby="beyond-us-credits">
+            <h3 id="beyond-us-credits" className="film-heading">
               Credits
-            </h2>
+            </h3>
             <p>
               To everyone involved, there is no better feeling than watching this dream come to life through the
               talent, hard work and grace you have all shared.
@@ -200,11 +385,22 @@ function Productions() {
               hope to continue learning from and evolving through.
             </p>
             <p>Thank you for being a part of it.</p>
-            <p className="script-signoff">&ndash;Neil</p>
+            <p className="film-note-signoff">&ndash;Neil</p>
+          </section>
+        </section>
+      </div>
 
+      {/* The end: a page of a screenplay, torn off along its perforation and
+          held with brass brads. */}
+      <section className="company-paper script" ref={paperRef} aria-labelledby="productions-hopes">
+        <div className="paper-sheet">
+          <span className="script-brad" aria-hidden="true" />
+          <span className="script-brad" aria-hidden="true" />
+          <span className="script-brad" aria-hidden="true" />
+          <div className="paper-page">
             {/* A small section of its own, after the landing's "Hopes and
                 dreams" line. */}
-            <section className="script-motif" aria-labelledby="productions-hopes">
+            <section className="script-motif">
               <h2 id="productions-hopes" className="script-heading">
                 Hopes and Dreams
               </h2>

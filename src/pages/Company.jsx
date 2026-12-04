@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import SiteFooter from '../components/SiteFooter.jsx'
 import PageFonts from '../components/PageFonts.jsx'
-import { ComingSoon, PaperSheet, Photo } from '../components/Paper.jsx'
+import { ComingSoon, Letter, PaperSheet, Photo, YouTube } from '../components/Paper.jsx'
 import firstTeamStage from '../assets/company/first-team/1.jpg'
 import firstTeamGroup from '../assets/company/first-team/2.jpg'
-import firstTeamDance from '../assets/company/first-team/3.jpg'
+import threeOfUs from '../assets/company/studio/three-of-us.mp4'
+import threeOfUsStill from '../assets/company/studio/three-of-us.jpg'
+import neilAndNate from '../assets/company/studio/neil-nate.jpg'
+import roster from '../assets/company/studio/team.jpg'
+import behindTheScenes from '../assets/company/studio/behind-the-scenes.mp4'
+import behindTheScenesStill from '../assets/company/studio/behind-the-scenes.jpg'
+import finalRehearsal from '../assets/company/studio/final-rehearsal.mp4'
+import finalRehearsalStill from '../assets/company/studio/final-rehearsal.jpg'
 import {
   prefersReducedMotion,
   useFreeScrollOnPaper,
@@ -12,90 +19,41 @@ import {
   useParallax,
   useShownOnce,
 } from '../scrollStory.js'
-import hand from '../assets/company/hand.png'
+import landingHand from '../assets/company/landing-hand.jpg'
 import wordmark from '../assets/company/logo.png'
-import background from '../assets/company_background.mp4'
-import { REGISTER_HREF } from '../site.js'
+import { INTROS_EVERY_TIME } from '../site.js'
 
-// The click-through intro (hand, then the line over the clips) before the
-// page. Off for now, while the sections are being compared; true brings it back.
-const SHOW_INTRO = false
+// The Company's own landing, laid over the page on the first visit of a
+// session: the giant hand, then, small, "us on three.". Once the words are
+// in, a click anywhere fades it away, uncovering the page.
+const INTRO_SEEN = 'onetwous:company-intro-seen'
 
-// The Company's own landing, one click per step, laid over the page:
-//   hand    the hand logo, which is what to click
-//   line    "Imagine how far we can go together, us on three.", over a dimmed
-//           loop of performance clips
-//   leaving the overlay fades away, uncovering the page
-// Where the hand's dots are, as a coarse grid over the image, so only the
-// hand itself (not the clear square around it) answers the pointer. Each
-// cell is ink if the image has enough dots there to show, and the ink
-// is spread one cell further to fill the gaps between dots.
-const INK_GRID = 48
-function useInkMask(src) {
-  const mask = useRef(null)
-  useEffect(() => {
-    const image = new Image()
-    image.src = src
-    image.onload = () => {
-      const n = INK_GRID
-      const canvas = document.createElement('canvas')
-      canvas.width = canvas.height = n
-      const context = canvas.getContext('2d', { willReadFrequently: true })
-      context.drawImage(image, 0, 0, n, n)
-      const { data } = context.getImageData(0, 0, n, n)
-      const dark = new Uint8Array(n * n)
-      for (let i = 0; i < n * n; i++) dark[i] = data[i * 4 + 3] > 20 ? 1 : 0
-      const ink = new Uint8Array(n * n)
-      for (let y = 0; y < n; y++) {
-        for (let x = 0; x < n; x++) {
-          for (let dy = -1; dy <= 1 && !ink[y * n + x]; dy++) {
-            for (let dx = -1; dx <= 1; dx++) {
-              const yy = y + dy
-              const xx = x + dx
-              if (yy >= 0 && yy < n && xx >= 0 && xx < n && dark[yy * n + xx]) {
-                ink[y * n + x] = 1
-                break
-              }
-            }
-          }
-        }
-      }
-      mask.current = ink
-    }
-  }, [src])
-
-  // Whether a pointer event is over the ink of the element showing the image.
-  return useCallback((event) => {
-    const ink = mask.current
-    if (!ink) return true
-    const rect = event.currentTarget.getBoundingClientRect()
-    const x = Math.floor(((event.clientX - rect.left) / rect.width) * INK_GRID)
-    const y = Math.floor(((event.clientY - rect.top) / rect.height) * INK_GRID)
-    return x >= 0 && x < INK_GRID && y >= 0 && y < INK_GRID && ink[y * INK_GRID + x] === 1
-  }, [])
+function introSeen() {
+  try {
+    return !INTROS_EVERY_TIME && sessionStorage.getItem(INTRO_SEEN) === '1'
+  } catch {
+    return false
+  }
 }
 
 function CompanyIntro({ onDone }) {
-  const [step, setStep] = useState('hand')
-  const [overHand, setOverHand] = useState(false)
-  const videoRef = useRef(null)
-  const isOverInk = useInkMask(hand)
+  const [step, setStep] = useState('showing')
+  // Clicks do nothing until "us on three." has come in.
+  const [ready, setReady] = useState(prefersReducedMotion)
 
-  // The clips start from the top as they fade in with the line.
   useEffect(() => {
-    if (step !== 'line') return
-    const video = videoRef.current
-    video.currentTime = 0
-    video.play().catch(() => {})
-  }, [step])
+    try {
+      sessionStorage.setItem(INTRO_SEEN, '1')
+    } catch {
+      // Private browsing: it simply shows again next time.
+    }
+  }, [])
 
   const advance = useCallback(() => {
-    if (step === 'hand') setStep('line')
-    else if (step === 'line') {
-      if (prefersReducedMotion()) onDone()
-      else setStep('leaving')
-    }
-  }, [step, onDone])
+    if (!ready || step !== 'showing') return
+    if (prefersReducedMotion()) onDone()
+    else setStep('leaving')
+  }, [ready, step, onDone])
 
   useEffect(() => {
     const onKey = (event) => {
@@ -120,38 +78,22 @@ function CompanyIntro({ onDone }) {
 
   return (
     <div
-      className={`company-intro step-${step}`}
-      // Past the hand, a click anywhere goes on.
-      onClick={step === 'hand' ? undefined : advance}
+      className={['company-intro', `step-${step}`, ready && 'ready'].filter(Boolean).join(' ')}
+      onClick={advance}
+      onAnimationEnd={(event) => {
+        if (event.animationName === 'company-intro-words') setReady(true)
+      }}
       onTransitionEnd={(event) => {
         if (step === 'leaving' && event.target === event.currentTarget) onDone()
       }}
+      role="button"
+      tabIndex={-1}
+      aria-label="OneTwoUs, The Company: us on three. Click or press Enter to continue."
     >
-      <video
-        className="company-intro-video"
-        ref={videoRef}
-        src={background}
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-hidden="true"
-      />
-      <button
-        type="button"
-        className={overHand ? 'company-intro-hand over' : 'company-intro-hand'}
-        onPointerMove={(event) => setOverHand(isOverInk(event))}
-        onPointerLeave={() => setOverHand(false)}
-        // Only the hand itself counts (detail 0: from the keyboard).
-        onClick={(event) => (event.detail === 0 || isOverInk(event)) && advance()}
-        // Past the hand it's gone, and a click anywhere goes on.
-        tabIndex={step === 'hand' ? 0 : -1}
-        aria-hidden={step === 'hand' ? undefined : true}
-        aria-label="Enter OneTwoUs, The Company"
-      >
-        <img src={hand} alt="" />
-      </button>
-      <p className="company-intro-line">Imagine how far we can go together, us on three.</p>
+      <div className="company-intro-sheet">
+        <img className="company-intro-hand" src={landingHand} alt="" />
+        <p className="company-intro-words">us on three.</p>
+      </div>
     </div>
   )
 }
@@ -174,8 +116,86 @@ function OpeningLines({ hidden = false }) {
   )
 }
 
+const ROSTER = [
+  'Addi San Juan',
+  'Adam Fang',
+  'Bithanya Lemma',
+  'Angela Sun',
+  'Brianna Espino',
+  'Candace Choi',
+  'Fangdan Chen',
+  'Franco Wu',
+  'Jonathan Yau',
+  'Kimberly Vuong',
+  'Kathy Vuu',
+  'Krista Shepard',
+  'Ksenia Judeikin',
+  'Nathan Parian',
+  'Neil Lordson Tangcuangco',
+  'Mary-Anne Pauline Rivera',
+  'Vincent Cezar',
+  'Angela Jewon Son',
+]
+
+const CREATIVE_TEAM = [
+  ['Candace Choi', 'Choreographer'],
+  ['Nathan Parian', 'Project Lead & Choreographer'],
+  ['Neil Lordson Tangcuangco', 'Project Lead & Creative Director'],
+]
+
+// The full credit, set like the end credits of a film: centred, the roster
+// in two columns, each role above its name.
+function FullCredit() {
+  return (
+    <section className="paper-credits" aria-labelledby="full-credit">
+      <h2 id="full-credit" className="paper-title">
+        Full Credit
+      </h2>
+
+      <h3 className="credits-heading">2023 OneTwoUs Team Roster</h3>
+      <ul className="credits-roster">
+        {ROSTER.map((name) => (
+          <li key={name}>{name}</li>
+        ))}
+      </ul>
+
+      <h3 className="credits-heading">Creative Team</h3>
+      <dl className="credits-roles">
+        {CREATIVE_TEAM.map(([name, role]) => (
+          <div key={name}>
+            <dt>{role}</dt>
+            <dd>{name}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <dl className="credits-roles">
+        <div>
+          <dt>Set Build by</dt>
+          <dd>Lando Cortez</dd>
+        </div>
+        <div>
+          <dt>Cloak Design by</dt>
+          <dd>Elena Safi</dd>
+        </div>
+        <div>
+          <dt>Music by</dt>
+          <dd>Banks &amp; Kendrick Lamar</dd>
+        </div>
+      </dl>
+
+      <p className="credits-note">
+        Special thanks to <strong>Artist Play</strong> for providing space
+      </p>
+      <p className="credits-note">
+        Performed at <strong>Legacy Dance Competition 2023</strong>
+      </p>
+    </section>
+  )
+}
+
 function Company() {
-  const [intro, setIntro] = useState(SHOW_INTRO)
+  const [intro, setIntro] = useState(() => !introSeen())
   const pageRef = useRef(null)
   const logoRef = useRef(null)
   const journeyRef = useRef(null)
@@ -248,11 +268,11 @@ function Company() {
           <h2>Our journey begins in 2027.</h2>
           <ol className="company-timeline">
             <li>
-              <p className="company-label">December 2026</p>
+              <p className="company-label">Friday, December 18, 2026</p>
               <p>Applications open</p>
             </li>
             <li>
-              <p className="company-label">Sunday, January 24, 2027</p>
+              <p className="company-label">Sunday, January 31, 2027</p>
               <p>In-person auditions</p>
               <p className="company-timeline-note">Toronto, Canada</p>
             </li>
@@ -261,9 +281,8 @@ function Company() {
               <p>Year One launch season begins</p>
             </li>
           </ol>
-          <a className="company-button" href={REGISTER_HREF}>
-            Register your interest
-          </a>
+          {/* "Register your interest" (REGISTER_HREF, in site.js) is off
+              for now; the application link goes here when it opens. */}
         </section>
 
         {/* The page turns to paper here: a sheet with a torn top, its edge
@@ -279,7 +298,7 @@ function Company() {
           <div className="paper-photos">
             <Photo src={firstTeamStage} tilt="-3deg" label="The first team on stage at Legacy, 2023" />
             <Photo src={firstTeamGroup} tilt="1.5deg" label="The first team together at Legacy, 2023" />
-            <Photo src={firstTeamDance} tilt="-2deg" label="The first team dancing in front of the OneTwoUs title, 2023" />
+            <Photo src={roster} tilt="-2deg" label="The first team together in the studio, 2023" focus="50% 62%" />
           </div>
           <p>
             In <span className="paper-circled">2023</span>, a group of wonderful individuals and friends, who had
@@ -306,44 +325,105 @@ function Company() {
             is possible and serving as an example of what we can achieve together.
           </p>
 
+          {/* The work itself: behind the scenes, the last rehearsal and the
+              finished piece. */}
+          <section aria-labelledby="from-the-studio">
+            <h2 id="from-the-studio" className="paper-title">
+              From the Studio
+            </h2>
+            <h3 className="paper-name">Behind the Scenes</h3>
+            <div className="paper-photos">
+              <Photo
+                src={behindTheScenes}
+                poster={behindTheScenesStill}
+                tilt="1deg"
+                label="Behind the scenes: the roster in rehearsal and celebrating"
+                wide
+                video
+              />
+            </div>
+            <h3 className="paper-name">Final Rehearsal</h3>
+            <div className="paper-photos">
+              <Photo
+                src={finalRehearsal}
+                poster={finalRehearsalStill}
+                tilt="-1deg"
+                label="The final rehearsal, in full"
+                wide
+                video
+              />
+            </div>
+            <h3 className="paper-name">The Choreography</h3>
+            <div className="paper-photos">
+              <YouTube id="kSC6mNtp__o" tilt="1.5deg" label="The choreography, on YouTube" />
+            </div>
+          </section>
+
           <h2 className="paper-title">OneTwoUs&rsquo;s First Creative Team</h2>
           <div className="paper-photos">
             <Photo tilt="-1.5deg" label="Nate, Candace & Neil" wide />
           </div>
 
-          <h3 className="paper-name">Candace Choi</h3>
-          <p>
-            An outstanding and sharp mind, with an intelligent eye for choreography and detail. Always five steps
-            ahead, seeing opportunity, change and a beautiful way forward. A truly forward-thinking individual.
-          </p>
-          <p>
-            Thank you for bringing your incredible mind, dedication and care to every step of this creative
-            process, and for having so much passion for the team. Thank you for creating a symbol that so
-            beautifully encapsulates the meaning of OneTwoUs and why it exists, one that will hopefully last for
-            decades to come.
-          </p>
-          <p className="paper-signoff">Thank you, Candace.</p>
+          {/* Each of the two thank-yous is a letter of its own. */}
+          <Letter tilt="-0.7deg" seed={3} labelledBy="letter-candace">
+            <h3 id="letter-candace" className="paper-name">Candace Choi</h3>
+            <p>
+              An outstanding and sharp mind, with an intelligent eye for choreography and detail. Always five steps
+              ahead, seeing opportunity, change and a beautiful way forward. A truly forward-thinking individual.
+            </p>
+            <p>
+              Thank you for bringing your incredible mind, dedication and care to every step of this creative
+              process, and for having so much passion for the team. Thank you for creating a symbol that so
+              beautifully encapsulates the meaning of OneTwoUs and why it exists, one that will hopefully last for
+              decades to come.
+            </p>
+            <p className="paper-signoff">Thank you, Candace.</p>
+          </Letter>
 
-          <h3 className="paper-name">Nathan Parian</h3>
-          <p>
-            None of this would have come to life without you. The other half that brought all the pieces together
-            and allowed me to launch, dream and reach for the stars.
-          </p>
-          <p>
-            The leader, the best friend, the support, the voice, the fire. The first person to trust in the
-            vision, the reason and the mission, and to help carry out the work and push it forward.
-          </p>
-          <p>
-            Thank you for your strength, your creativity and for directing this first roster. Through this
-            experience, an entire encyclopedia came to life, with pages upon pages of discovery and learning about
-            what it means to align, connect, trust, love and support a creative partner, and most importantly, a
-            friend.
-          </p>
-          <p>To my forever OneTwoUs, the person who defines what it means to go beyond.</p>
-          <p className="paper-signoff">Thank you, Nate.</p>
+          {/* Nathan's name is written under his polaroid, taped to the top
+              of his letter. */}
+          <Letter tilt="0.6deg" seed={11} labelledBy="letter-nathan">
+            <div className="paper-photos">
+              <Photo
+                src={neilAndNate}
+                tilt="2deg"
+                label="Neil and Nathan Parian pulling faces"
+                caption={
+                  <span id="letter-nathan" className="paper-name-caption">
+                    Nathan Parian
+                  </span>
+                }
+                natural
+                small
+              />
+            </div>
+            <p>
+              None of this would have come to life without you. The other half that brought all the pieces together
+              and allowed me to launch, dream and reach for the stars.
+            </p>
+            <p>
+              The leader, the best friend, the support, the voice, the fire. The first person to trust in the
+              vision, the reason and the mission, and to help carry out the work and push it forward.
+            </p>
+            <p>
+              Thank you for your strength, your creativity and for directing this first roster. Through this
+              experience, an entire encyclopedia came to life, with pages upon pages of discovery and learning about
+              what it means to align, connect, trust, love and support a creative partner, and most importantly, a
+              friend.
+            </p>
+            <p>To my forever OneTwoUs, the person who defines what it means to go beyond.</p>
+            <p className="paper-signoff">Thank you, Nate.</p>
+          </Letter>
 
           <div className="paper-photos">
-            <Photo tilt="1.5deg" label="Clip: the three of us dancing" wide video />
+            <Photo
+              src={threeOfUs}
+              poster={threeOfUsStill}
+              tilt="1.5deg"
+              label="Neil dancing with the team in the studio, May 2023"
+              wide
+              video
+            />
           </div>
 
           <h2 className="paper-title">Special Thanks</h2>
@@ -377,8 +457,8 @@ function Company() {
             friends. Thank you endlessly for joining me on this journey.
           </p>
 
-          {/* The full credit list goes here, under its own heading
-              (<h3 className="paper-name">Full Credit</h3>), once it's in. */}
+
+          <FullCredit />
 
           {/* A small section of its own, after the landing's "Hopes and
               dreams" line. */}

@@ -1,6 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import SiteFooter from '../components/SiteFooter.jsx'
 import PageFonts from '../components/PageFonts.jsx'
+import ZoomImage from '../components/ZoomImage.jsx'
+import reel from '../assets/home_background.mp4'
+import reelStill from '../assets/home_poster.jpg'
+import neil from '../assets/contact/neil.jpg'
+import headshot from '../assets/contact/headshot.jpg'
+import studio from '../assets/contact/studio.jpg'
+import bow from '../assets/contact/bow.jpg'
+import behindTheCamera from '../assets/contact/behind-the-camera.jpg'
+import field from '../assets/contact/field.jpg'
+import nateAndNeil from '../assets/contact/nate-and-neil.jpg'
+import containers from '../assets/contact/containers.jpg'
+import theLine from '../assets/contact/the-line.jpg'
+import embrace from '../assets/contact/embrace.jpg'
+import shortAndSweet from '../assets/contact/short-and-sweet.jpg'
 import {
   prefersReducedMotion,
   useFreeScrollOnPaper,
@@ -8,14 +22,11 @@ import {
   useParallax,
   useShownOnce,
 } from '../scrollStory.js'
-import { EMAIL } from '../site.js'
-
-// Set once the corrections have been written in during this visit.
-const WRITTEN_KEY = 'onetwous:who-i-am-written'
+import { EMAIL, INTROS_EVERY_TIME, NEIL_INSTAGRAM_URL, PORTFOLIO_URL } from '../site.js'
 
 // "Who We Are", corrected: "We Are" is painted over with whiteout (a
 // correction pen, in two passes) and "I am" written over it in pen, since
-// there is only one. It plays once as the page opens; done shows it already
+// there is only one. It plays once, on the landing; done shows it already
 // corrected. Drawn over the words, so the title keeps its size and lines up
 // with its copies.
 function WhoWeAre({ done = false }) {
@@ -34,9 +45,16 @@ function WhoWeAre({ done = false }) {
   )
 }
 
-// Written in by hand once "I am" is (see .contact-sub), unless written
-// already; lineRef is on it.
-function OpeningLines({ hidden = false, written = false, lineRef }) {
+// The line under it, in the same pen.
+function Sub({ className = '', subRef, onAnimationEnd }) {
+  return (
+    <p className={`contact-sub ${className}`} ref={subRef} onAnimationEnd={onAnimationEnd}>
+      Ironically, there is only one. <span className="contact-sub-aside">(for now)*</span>
+    </p>
+  )
+}
+
+function OpeningLines({ hidden = false, subRef }) {
   return (
     <div
       className="company-hero-text"
@@ -44,97 +62,173 @@ function OpeningLines({ hidden = false, written = false, lineRef }) {
       style={hidden ? { visibility: 'hidden' } : undefined}
       data-fade={hidden ? undefined : 'top'}
     >
-      <p className={written ? 'contact-sub written' : 'contact-sub'} ref={lineRef}>
-        Ironically, there is only one.
-      </p>
+      <Sub subRef={subRef} />
     </div>
   )
 }
 
+// The landing, laid over the page on the first visit of a session: the
+// choreography reel (the home page's) playing behind "Who We Are", which is
+// corrected to "Who I am", and the line under it. Once that's written, a
+// click (or Enter) brings the page up: the reel fades, and the title and
+// line move into their places on it, turning to ink.
+const INTRO_SEEN = 'onetwous:contact-intro-seen'
+const SETTLE = 1400
+
+function introSeen() {
+  if (INTROS_EVERY_TIME) return false
+  try {
+    return sessionStorage.getItem(INTRO_SEEN) === '1'
+  } catch {
+    return false
+  }
+}
+
+function ContactIntro({ titleTarget, subTarget, onDone }) {
+  const titleRef = useRef(null)
+  const subRef = useRef(null)
+  const still = prefersReducedMotion()
+  const [step, setStep] = useState('showing')
+  // Clicks do nothing until the line has been written.
+  const [ready, setReady] = useState(still)
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(INTRO_SEEN, '1')
+    } catch {
+      // Private browsing: it simply shows again next time.
+    }
+  }, [])
+
+  // The page underneath stays put until the landing is gone.
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.style.overflow = 'hidden'
+    window.scrollTo(0, 0)
+    return () => {
+      root.style.overflow = ''
+    }
+  }, [])
+
+  const advance = useCallback(() => {
+    if (!ready || step !== 'showing') return
+    if (still) {
+      onDone()
+      return
+    }
+    // Each from where it is to where it sits on the page.
+    const move = (element, target) => {
+      const from = element.getBoundingClientRect()
+      const to = target.getBoundingClientRect()
+      const dx = to.left + to.width / 2 - (from.left + from.width / 2)
+      const dy = to.top + to.height / 2 - (from.top + from.height / 2)
+      element.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${(to.width / from.width).toFixed(4)})`
+    }
+    move(titleRef.current, titleTarget.current)
+    move(subRef.current, subTarget.current)
+    setStep('leaving')
+    setTimeout(onDone, SETTLE + 50)
+  }, [ready, step, still, onDone, titleTarget, subTarget])
+
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowRight') {
+        event.preventDefault()
+        advance()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [advance])
+
+  return (
+    <div
+      className={['contact-intro', `step-${step}`, ready && 'ready'].filter(Boolean).join(' ')}
+      onClick={advance}
+      role="button"
+      tabIndex={-1}
+      aria-label="Who We Are: Ironically, there is only one (for now). Click or press Enter to continue."
+    >
+      <div className="contact-intro-film" aria-hidden="true">
+        <video src={still ? undefined : reel} poster={reelStill} autoPlay={!still} muted loop playsInline />
+      </div>
+      <div className="contact-intro-words" aria-hidden="true">
+        <p className="contact-title" ref={titleRef}>
+          <WhoWeAre done={still} />
+        </p>
+        <Sub
+          className={still ? 'written' : ''}
+          subRef={subRef}
+          onAnimationEnd={(event) => {
+            if (event.animationName === 'pen-write') setReady(true)
+          }}
+        />
+      </div>
+    </div>
+  )
+}
+
+// The rest of Neil's photos: rehearsal, on set and on stage.
+// Each with its size, so its place is kept while it loads (the page
+// doesn't change height under the scroll).
+const GALLERY = [
+  [studio, 1200, 1600, 'Neil rehearsing the company in a studio lit blue'],
+  [bow, 1600, 1067, 'The company taking a bow on stage'],
+  [behindTheCamera, 1067, 1600, 'Neil behind the camera on set, in black and white'],
+  [containers, 1600, 1067, 'Dancers lifting a stack of boxes in front of green shipping containers, an audience watching'],
+  [field, 1052, 1600, 'Filming in a field under a cloudy sky, in black and white'],
+  [nateAndNeil, 1004, 1506, 'Nathan and Neil embracing on stage'],
+  [theLine, 1600, 1066, 'Dancers in a line across a blue-lit stage'],
+  [embrace, 1067, 1600, 'Two dancers holding each other in blue light'],
+  [shortAndSweet, 1600, 1067, 'Neil dancing on a wooden box on a dark stage'],
+  [headshot, 1200, 1600, 'Neil, smiling, in a red shirt'],
+]
+
 // Who We Are: laid out like the other pages, but plain (black on white, one
-// typeface, no artwork). "Who We Are" fills the first screen and stays
-// behind, blurred, while the lines scroll past; it settles, small, over the
-// closing screen (Neil's name tag), and a plain sheet below has the rest.
+// typeface). "Who I am" holds the first screen and stays behind, blurred,
+// while the lines scroll past; it settles, small, over the closing screen
+// (Neil's photo, with his name tag stuck on it), and a plain sheet below
+// has his biography, links and photos.
 function Contact() {
   const pageRef = useRef(null)
   const titleRef = useRef(null)
+  const subRef = useRef(null)
   const lastStopRef = useRef(null)
   const closingRef = useRef(null)
   const slotRef = useRef(null)
   const sheetRef = useRef(null)
+  const [intro, setIntro] = useState(() => !introSeen())
+  const endIntro = useCallback(() => setIntro(false), [])
   const closingShown = useShownOnce(closingRef)
   useParallax(pageRef)
   useLogoGlide({ logoRef: titleRef, slotRef, lastStopRef, sectionRef: closingRef })
   useFreeScrollOnPaper(sheetRef)
 
-  // The corrections are written in (whiteout, "I am", then the line under
-  // it) the first time the page is opened in a visit; after that, and with
-  // reduced motion, they're simply there.
-  const [written] = useState(() => {
-    if (prefersReducedMotion()) return true
-    try {
-      return sessionStorage.getItem(WRITTEN_KEY) === '1'
-    } catch {
-      return false
-    }
-  })
-
-  // The page holds still while they're written, and lets go once the last
-  // is done.
-  const lineRef = useRef(null)
-  useEffect(() => {
-    if (written) return
-    try {
-      sessionStorage.setItem(WRITTEN_KEY, '1')
-    } catch {
-      // Storage unavailable: it'll just play again next time.
-    }
-    const line = lineRef.current
-    const stop = (event) => event.preventDefault()
-    const scrollKeys = new Set([' ', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'])
-    const stopKeys = (event) => {
-      if (scrollKeys.has(event.key)) event.preventDefault()
-    }
-    let held = true
-    const release = () => {
-      if (!held) return
-      held = false
-      window.removeEventListener('wheel', stop)
-      window.removeEventListener('touchmove', stop)
-      window.removeEventListener('keydown', stopKeys)
-      line.removeEventListener('animationend', release)
-      clearTimeout(timer)
-    }
-    window.addEventListener('wheel', stop, { passive: false })
-    window.addEventListener('touchmove', stop, { passive: false })
-    window.addEventListener('keydown', stopKeys)
-    line.addEventListener('animationend', release)
-    // In case the animation never runs (a background tab, say).
-    const timer = setTimeout(release, 6000)
-    return release
-  }, [written])
+  // Hidden while the landing's own are on their way here.
+  const waiting = intro ? { visibility: 'hidden' } : undefined
 
   return (
     <main className="company contact-page" ref={pageRef}>
       <PageFonts path="/contact" />
+      {intro && <ContactIntro titleTarget={titleRef} subTarget={subRef} onDone={endIntro} />}
       <div className="company-snap-top" aria-hidden="true" />
-      {/* "Who We Are" stays put (sticky) while the line under it scrolls away
+      {/* "Who I am" stays put (sticky) while the line under it scrolls away
           with the page, so each is laid out twice, invisibly in the other's
           layer, to keep the two layers lined up exactly. */}
       <section className="company-hero">
         <div className="company-hero-inner">
-          <h1 className="contact-title" ref={titleRef}>
-            <WhoWeAre done={written} />
+          <h1 className="contact-title" ref={titleRef} style={waiting}>
+            <WhoWeAre done />
           </h1>
           <OpeningLines hidden />
         </div>
       </section>
       <section className="company-first">
-        <div className="company-hero-inner">
+        <div className="company-hero-inner" style={waiting}>
           <p className="contact-title" aria-hidden="true" style={{ visibility: 'hidden' }}>
             <WhoWeAre done />
           </p>
-          <OpeningLines written={written} lineRef={lineRef} />
+          <OpeningLines subRef={subRef} />
         </div>
       </section>
 
@@ -159,8 +253,8 @@ function Contact() {
         data-fade="last"
       >
         <div className="company-welcome">
-          {/* "Who We Are" lands here as the section comes in (or simply
-              shows here, without motion). */}
+          {/* "Who I am" lands here as the section comes in (or simply shows
+              here, without motion). */}
           <p
             className="contact-title contact-slot"
             ref={slotRef}
@@ -170,30 +264,64 @@ function Contact() {
             <WhoWeAre done />
           </p>
         </div>
-        {/* A "Hello, my name is" sticker, filled in by hand. */}
-        <h2 className="contact-meet name-tag">
-          <span className="name-tag-head">
-            <span className="name-tag-hello">Hello</span>
-            <span className="name-tag-my">my name is</span>
-          </span>
-          <span className="name-tag-body">
-            <span className="name-tag-name">Neil</span>
-            <span className="name-tag-role">Founder and Artistic Director of OneTwoUs.</span>
-          </span>
-        </h2>
-        {/* Neil's photo goes here (.contact-photo, styled), once it's in. */}
+        {/* Meet Neil: his photo, with a "Hello, my name is" sticker stuck
+            on its corner, filled in by hand. */}
+        <div className="contact-meet-card">
+          <ZoomImage
+            className="contact-photo"
+            src={neil}
+            width={1000}
+            height={1500}
+            alt="Neil walking across a field with a camera, in black and white"
+          />
+          <h2 className="contact-meet name-tag">
+            <span className="visually-hidden">Meet Neil, Founder and Artistic Director of OneTwoUs.</span>
+            <span className="name-tag-head" aria-hidden="true">
+              <span className="name-tag-hello">Hello</span>
+              <span className="name-tag-my">my name is</span>
+            </span>
+            <span className="name-tag-body" aria-hidden="true">
+              <span className="name-tag-name">Neil</span>
+              <span className="name-tag-role">Founder and Artistic Director of OneTwoUs.</span>
+            </span>
+          </h2>
+        </div>
       </section>
 
       {/* The rest, on a plain sheet that slides up from the foot of the
           closing screen. */}
-      <section className="company-paper contact-sheet" ref={sheetRef} aria-labelledby="contact-more">
+      <section className="company-paper contact-sheet" ref={sheetRef} aria-labelledby="contact-bio">
         <div className="contact-sheet-inner">
-          <h2 id="contact-more" className="visually-hidden">
-            More about Neil
+          <h2 id="contact-bio" className="contact-heading">
+            Biography
           </h2>
+          <p className="contact-bio">
+            Neil Lordson is a Filipino-Canadian artist based in Toronto, Canada. As a dancer, choreographer, and
+            creative director: Neil continues to tell stories through dance, film, and stage, continually evolving his
+            craft and voice through choreography and expanding his dance by exploring various genres of movement. He
+            hopes to inspire others by sharing his hopes and dreams, his love of music, and the heart and feelings that
+            come through everyday life, all the things he believes drive us to create good things.
+          </p>
+
           <dl className="contact-details">
-            {/* Biography, Portfolio and Instagram go here as they're
-                ready, each a <div><dt>…</dt><dd>…</dd></div>. */}
+            <div>
+              <dt>Portfolio</dt>
+              <dd>
+                <a href={PORTFOLIO_URL} target="_blank" rel="noreferrer">
+                  {PORTFOLIO_URL.replace(/^https?:\/\//, '')}
+                </a>
+              </dd>
+            </div>
+            {NEIL_INSTAGRAM_URL && (
+              <div>
+                <dt>Instagram</dt>
+                <dd>
+                  <a href={NEIL_INSTAGRAM_URL} target="_blank" rel="noreferrer">
+                    @{NEIL_INSTAGRAM_URL.replace(/\/+$/, '').split('/').pop()}
+                  </a>
+                </dd>
+              </div>
+            )}
             <div>
               <dt>Email</dt>
               <dd>
@@ -202,6 +330,19 @@ function Contact() {
             </div>
           </dl>
         </div>
+
+        <section className="contact-gallery" aria-labelledby="contact-photos">
+          <h2 id="contact-photos" className="contact-heading">
+            In the Studio, on Set and on Stage
+          </h2>
+          <ul>
+            {GALLERY.map(([src, width, height, alt]) => (
+              <li key={src}>
+                <ZoomImage src={src} width={width} height={height} alt={alt} loading="lazy" />
+              </li>
+            ))}
+          </ul>
+        </section>
         <SiteFooter />
       </section>
     </main>

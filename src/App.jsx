@@ -8,15 +8,16 @@ import Contact from './pages/Contact.jsx'
 import NotFound from './pages/NotFound.jsx'
 import { sections } from './sections.js'
 
-// The dance highlights play behind the landing and the home page. They sit
-// out here, above both, so going from one to the other keeps the very same
-// video playing rather than starting a new one.
+// The dance highlights play behind the home page. They sit out here, above
+// it and the landing, so that the video loads (unseen) while the landing
+// plays, and is ready to go when the home page comes up.
 function Shell() {
   const { pathname } = useLocation()
-  const withVideo = pathname === '/' || pathname.replace(/\/+$/, '') === '/home'
+  const landing = pathname === '/'
+  const home = pathname.replace(/\/+$/, '') === '/home'
   return (
     <>
-      {withVideo && <BackgroundVideo />}
+      {(landing || home) && <BackgroundVideo hidden={landing} />}
       <Outlet />
     </>
   )
@@ -24,9 +25,8 @@ function Shell() {
 
 // A data router (rather than <BrowserRouter>) is needed for links to run
 // view transitions.
-// The site opens on the landing (the dance highlights video, the hand and
-// the name, nothing else); a click goes on to the home page, at /home, with
-// the menu bar at the top.
+// The site opens on the landing (the paper plane, then the dream); a click
+// goes on to the home page, at /home, with the menu bar at the top.
 const router = createBrowserRouter(
   [
     {

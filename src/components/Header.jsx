@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { sections } from '../sections.js'
-import HandIcon from './HandIcon.jsx'
+import hand from '../assets/company/hand.png'
 
 function Header() {
   const [scrolled, setScrolled] = useState(false)
@@ -44,7 +44,9 @@ function Header() {
         .join(' ')}
     >
       <Link className="logo" to="/home" aria-label="OneTwoUs, home" viewTransition>
-        <HandIcon />
+        {/* The hand logo itself, used as a stencil so it takes the bar's
+            text colour. */}
+        <span className="logo-hand" style={{ '--hand': `url(${hand})` }} aria-hidden="true" />
       </Link>
       {/* Small screens: the links fold behind this button. */}
       <button
