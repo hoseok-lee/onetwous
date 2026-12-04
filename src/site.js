@@ -6,13 +6,14 @@
 
 export const SITE_URL = 'https://onetwous.co'
 export const SITE_NAME = 'OneTwoUs'
-export const EMAIL = 'neilyneilyneil@onetwous.co'
+export const EMAIL = 'neil@onetwous.co'
 
 // The Instagram link in every footer: a full https://www.instagram.com/...
 // address, or null to leave it out until there is one.
 export const INSTAGRAM_URL = null
 
 // Neil's own links, on Who We Are. His Instagram is left out while null.
+export const NEIL_EMAIL = EMAIL
 export const PORTFOLIO_URL = 'https://neiltangcuangco.wixsite.com/my-site'
 export const NEIL_INSTAGRAM_URL = null
 

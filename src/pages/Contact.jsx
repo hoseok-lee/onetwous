@@ -22,7 +22,7 @@ import {
   useParallax,
   useShownOnce,
 } from '../scrollStory.js'
-import { EMAIL, INTROS_EVERY_TIME, NEIL_INSTAGRAM_URL, PORTFOLIO_URL } from '../site.js'
+import { INTROS_EVERY_TIME, NEIL_EMAIL, NEIL_INSTAGRAM_URL, PORTFOLIO_URL } from '../site.js'
 
 // "Who We Are", corrected: "We Are" is painted over with whiteout (a
 // correction pen, in two passes) and "I am" written over it in pen, since
@@ -325,7 +325,7 @@ function Contact() {
             <div>
               <dt>Email</dt>
               <dd>
-                <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+                <a href={`mailto:${NEIL_EMAIL}`}>{NEIL_EMAIL}</a>
               </dd>
             </div>
           </dl>
