@@ -16,12 +16,22 @@ const escape = (text) =>
 let template = readFileSync('dist/index.html', 'utf8')
 
 // Cloudflare Web Analytics, once there's a token (see src/site.js). It
-// follows the page changes within the site too (spa).
+// follows the page changes within the site too (spa). Not in the hidden
+// copies of pages Safari draws ahead of time (warmPages.js), which aren't
+// visits.
 if (CF_ANALYTICS_TOKEN) {
-  const beacon = escape(JSON.stringify({ token: CF_ANALYTICS_TOKEN, spa: true }))
+  const beacon = JSON.stringify({ token: CF_ANALYTICS_TOKEN, spa: true })
   template = template.replace(
     '</body>',
-    `  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="${beacon}"></script>\n  </body>`,
+    `  <script>
+    if (window.name !== 'onetwous-warm') {
+      const s = document.createElement('script')
+      s.defer = true
+      s.src = 'https://static.cloudflareinsights.com/beacon.min.js'
+      s.dataset.cfBeacon = ${JSON.stringify(beacon)}
+      document.body.append(s)
+    }
+  </script>\n  </body>`,
   )
 }
 

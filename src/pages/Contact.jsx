@@ -22,7 +22,7 @@ import {
   useParallax,
   useShownOnce,
 } from '../scrollStory.js'
-import { INTROS_EVERY_TIME, NEIL_EMAIL, NEIL_INSTAGRAM_URL, PORTFOLIO_URL } from '../site.js'
+import { INTROS_EVERY_TIME, NEIL_EMAIL, WARMING, NEIL_INSTAGRAM_URL, PORTFOLIO_URL } from '../site.js'
 
 // "Who We Are", corrected: "We Are" is painted over with whiteout (a
 // correction pen, in two passes) and "I am" written over it in pen, since
@@ -76,6 +76,7 @@ const INTRO_SEEN = 'onetwous:contact-intro-seen'
 const SETTLE = 1400
 
 function introSeen() {
+  if (WARMING) return true
   if (INTROS_EVERY_TIME) return false
   try {
     return sessionStorage.getItem(INTRO_SEEN) === '1'

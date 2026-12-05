@@ -91,6 +91,10 @@ export function pageMeta(pathname) {
   return pages[pathname.replace(/\/+$/, '') || '/'] ?? notFound
 }
 
+// True in the hidden copy of a page that Safari draws ahead of time (see
+// warmPages.js): no landing, nothing marked as seen.
+export const WARMING = typeof window !== 'undefined' && window.name === 'onetwous-warm'
+
 // DEBUG: while the intros are being worked on, The Company's,
 // Productions' and Who We Are's play on every visit, not once a session. Set back to false
 // before launch.

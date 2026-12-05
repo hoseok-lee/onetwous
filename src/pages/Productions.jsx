@@ -9,7 +9,7 @@ import filmPoster from '../assets/productions/world-is-flat-poster.jpg'
 import trailer from '../assets/productions/world-is-flat-trailer.mp4'
 import trailerStill from '../assets/productions/world-is-flat-trailer.jpg'
 import { prefersReducedMotion, useFreeScrollOnPaper, useParallax } from '../scrollStory.js'
-import { BEYOND_US_RELEASE, INTROS_EVERY_TIME, daysUntil } from '../site.js'
+import { BEYOND_US_RELEASE, INTROS_EVERY_TIME, NEIL_INSTAGRAM_URL, WARMING, daysUntil } from '../site.js'
 
 // Beyond Us's release: the date and how long to go, then "out now".
 function ReleaseLine() {
@@ -82,7 +82,15 @@ const FLAT_CREW = [
   ['Music by', [['Leon Bridges & Sampha']]],
 ]
 
-function Credit([name, handle]) {
+// Anyone credited more than once shows their handle every time, wherever
+// it was given. (Neil's comes from NEIL_INSTAGRAM_URL, once it's set.)
+const HANDLES = new Map(
+  [...FLAT_CAST, ...FLAT_CREW.flatMap(([, people]) => people)].filter(([, handle]) => handle),
+)
+if (NEIL_INSTAGRAM_URL) HANDLES.set(NEIL[0], NEIL_INSTAGRAM_URL.replace(/\/+$/, '').split('/').pop())
+
+function Credit([name]) {
+  const handle = HANDLES.get(name)
   return (
     <li key={name}>
       <span className="film-credit-name">{name}</span>
@@ -130,6 +138,7 @@ const INTRO_SEEN = 'onetwous:productions-intro-seen'
 const SETTLE = 1400
 
 function introSeen() {
+  if (WARMING) return true
   if (INTROS_EVERY_TIME) return false
   try {
     return sessionStorage.getItem(INTRO_SEEN) === '1'
@@ -236,7 +245,6 @@ function Productions() {
     const page = pageRef.current
     const logo = logoRef.current
     const dark = darkRef.current
-    const paper = paperRef.current
     const motion = !prefersReducedMotion()
     let frame = 0
     const update = () => {
@@ -246,13 +254,6 @@ function Productions() {
       const lights = Math.min(1, Math.max(0, 1 - box.top / height))
       page.style.setProperty('--lights', lights.toFixed(3))
       root.classList.toggle('lights-down', box.top <= 32 && box.bottom > 32)
-      // Through the films (taller than the screen) snapping only settles
-      // near a stop, so they scroll freely; the screenplay page's own effect
-      // takes over from its top.
-      root.classList.toggle(
-        'company-loose',
-        box.top < -2 && paper.getBoundingClientRect().top >= -2,
-      )
       if (motion) {
         const away = Math.min(1, window.scrollY / (height * 0.6))
         logo.style.filter = `blur(${(away * 8).toFixed(2)}px)`
@@ -269,7 +270,7 @@ function Productions() {
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
-      root.classList.remove('lights-down', 'company-loose')
+      root.classList.remove('lights-down')
     }
   }, [])
 

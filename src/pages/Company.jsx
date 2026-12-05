@@ -21,7 +21,7 @@ import {
 } from '../scrollStory.js'
 import landingHand from '../assets/company/landing-hand.jpg'
 import wordmark from '../assets/company/logo.png'
-import { INTROS_EVERY_TIME } from '../site.js'
+import { INTROS_EVERY_TIME, WARMING } from '../site.js'
 
 // The Company's own landing, laid over the page on the first visit of a
 // session: the giant hand, then, small, "us on three.". Once the words are
@@ -29,6 +29,7 @@ import { INTROS_EVERY_TIME } from '../site.js'
 const INTRO_SEEN = 'onetwous:company-intro-seen'
 
 function introSeen() {
+  if (WARMING) return true
   try {
     return !INTROS_EVERY_TIME && sessionStorage.getItem(INTRO_SEEN) === '1'
   } catch {

@@ -209,9 +209,12 @@ main.company {
   scroll-snap-stop: always;
 }
 
-/* Through a stretch taller than the screen (the Productions films), it only
-   settles on a stop when it ends near one. */
-:root.company-loose:has(main.company) {
+/* Productions, with the films (taller than the screen) in the middle of
+   it, only settles on a stop when it ends near one, all the way down. (It
+   used to switch to this only over the films, but switching while the page
+   moves makes Safari re-snap to a far stop: the page leapt up to the light
+   top and back.) */
+:root:has(main.productions) {
   scroll-snap-type: y proximity;
 }
 
@@ -1733,11 +1736,6 @@ main.productions {
   padding-top: 4rem;
 }
 
-/* Once into the films, the only stop left is Beyond Us. */
-:root.company-loose .film-premiere {
-  scroll-snap-align: none;
-}
-
 /* Beyond Us is a stop of its own: a full screen, its foot left clear for
    the screenplay page's edge, which takes another push to turn to. */
 .film-recent {
@@ -3069,8 +3067,11 @@ main.home {
   text-align: center;
 }
 
-/* Each part rises in, one after another, unhurried. */
+/* Each part rises in, one after another, unhurried. Each keeps a layer of
+   its own after, too: Safari otherwise redraws it into the page as the rise
+   ends, a flicker. */
 .home-content > * {
+  will-change: transform, opacity;
   animation: home-rise 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   animation-delay: calc(0.2s + var(--order, 0) * 0.22s);
 }
@@ -3425,6 +3426,32 @@ main.home {
 
 ::view-transition-group(page-intro) {
   z-index: 2;
+}
+
+/* Coming to a landing, only the landing moves: the page being left (and its
+   bar) holds still underneath until the landing has covered it. */
+:root[data-transition='intro']::view-transition-group(root),
+:root[data-transition='intro']::view-transition-group(site-header),
+:root[data-transition='intro']::view-transition-group(site-logo),
+:root[data-transition='intro']::view-transition-group(site-nav),
+:root[data-transition='intro']::view-transition-group(site-contact),
+:root[data-transition='intro']::view-transition-group(hero-video) {
+  animation: none;
+}
+
+:root[data-transition='intro']::view-transition-old(*) {
+  display: block;
+  animation: none;
+}
+
+:root[data-transition='intro']::view-transition-new(*) {
+  animation: none;
+  opacity: 0;
+}
+
+:root[data-transition='intro']::view-transition-new(page-intro) {
+  animation: vt-fade-in 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+  opacity: 1;
 }
 
 ::view-transition-group(*) {
