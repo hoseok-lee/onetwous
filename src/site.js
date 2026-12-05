@@ -15,7 +15,7 @@ export const INSTAGRAM_URL = null
 // Neil's own links, on Who We Are. His Instagram is left out while null.
 export const NEIL_EMAIL = EMAIL
 export const PORTFOLIO_URL = 'https://neiltangcuangco.wixsite.com/my-site'
-export const NEIL_INSTAGRAM_URL = null
+export const NEIL_INSTAGRAM_URL = 'https://www.instagram.com/neillordson/'
 
 // Cloudflare Web Analytics (visitor counts; no cookies, so no cookie
 // banner): the token from Cloudflare's dashboard (Analytics & Logs > Web
